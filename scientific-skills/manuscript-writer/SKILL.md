@@ -1,4 +1,4 @@
-먼저 ~/.claude/commands/research-commons.md 파일을 읽고 공통 규칙(인용 스타일, Storage 키 체계, 스킬 간 연동, 트리거 분기)을 숙지한 후 아래 스킬을 실행하세요.
+First read the ~/.claude/commands/research-commons.md file and familiarize yourself with the common rules (citation style, Storage key system, skill integration, trigger branching), then execute the skill below.
 
 ---
 name: manuscript-writer
@@ -9,11 +9,11 @@ description: Academic manuscript writing, proofreading, and research support too
 
 Academic manuscript research, writing, and proofreading skill.
 
-> 공통 인용 규칙, Storage 키 체계, 연동 흐름은 **COMMONS.md** 참조.
+> Common citation rules, Storage key system, and integration flow: see **COMMONS.md**.
 
-## 실행 방식
-이 스킬의 모든 작업은 반드시 **Agent tool**을 사용해 서브에이전트로 실행할 것.
-직접 실행하지 말고, 작업 전체를 Agent에 위임한다.
+## Execution Method
+All tasks in this skill must be run as a subagent using the **Agent tool**.
+Do not run directly; delegate the entire task to the Agent.
 
 ## Workflow
 
@@ -96,21 +96,21 @@ Analyze each section separately. Report errors by category:
 - Enzyme: regular for protein, italic for gene
 - Species: E. coli after first full mention
 
-**[SOFTWARE PACKAGE NAME]** ← Software Availability / Methods 섹션 작성 시 확인
-- 공식 표기 기준 (PyPI/공식 문서 우선):
-  | 패키지 | 공식 표기 | 주의 |
-  |--------|----------|------|
-  | SciPy | `SciPy` | 대문자 S, P |
-  | LMFIT | `LMFIT` | 전체 대문자 (lmfit ❌) |
-  | SALib | `SALib` | SA 대문자, Lib 소문자 |
-  | NumPy | `NumPy` | 대문자 N, P |
-  | pandas | `pandas` | 전체 소문자 (문장 첫 단어도!) |
-  | Matplotlib | `Matplotlib` | 대문자 M만 (matplotlib ❌) |
-  | statsmodels | `statsmodels` | 전체 소문자 |
-  | openpyxl | `openpyxl` | 전체 소문자 |
-  | XlsxWriter | `XlsxWriter` | X, W 대문자 |
-- 인명 유래 메서드: `Sobol method` (OK) / `Sobol' method` (러시아어 연음부호 포함, 정확) / `Sobol's method` (비공식, 비권장)
-- Main vs SI 소프트웨어명 일관성 교차 확인 필수
+**[SOFTWARE PACKAGE NAME]** ← Check when writing Software Availability / Methods section
+- Official notation standard (PyPI/official documentation takes priority):
+  | Package | Official notation | Note |
+  |---------|-----------------|------|
+  | SciPy | `SciPy` | uppercase S, P |
+  | LMFIT | `LMFIT` | all caps (lmfit ❌) |
+  | SALib | `SALib` | SA uppercase, Lib lowercase |
+  | NumPy | `NumPy` | uppercase N, P |
+  | pandas | `pandas` | all lowercase (even at start of sentence!) |
+  | Matplotlib | `Matplotlib` | only M uppercase (matplotlib ❌) |
+  | statsmodels | `statsmodels` | all lowercase |
+  | openpyxl | `openpyxl` | all lowercase |
+  | XlsxWriter | `XlsxWriter` | X, W uppercase |
+- Eponymous methods: `Sobol method` (OK) / `Sobol' method` (includes Russian palatalization mark, precise) / `Sobol's method` (informal, not recommended)
+- Cross-check software names for consistency between Main and SI
 
 **[REFERENCE]**
 - Space before reference: "reported [1]." or "reported [1],"
@@ -124,16 +124,16 @@ Analyze each section separately. Report errors by category:
 - All figures mentioned in text
 - Lowercase subpanel: Figure 1a, Figure 1b
 - SI format: Figure S1
-- Caption bold 패턴 (ACS/JACS): **"Figure X."** 번호만 bold, 나머지 캡션 텍스트는 plain
-  - ❌ 전체 캡션 bold, 번호와 캡션 mixed bold 모두 오류
-  - 캡션 앞 선행 공백 없어야 함 (leading space 확인)
+- Caption bold pattern (ACS/JACS): **"Figure X."** number only bold, remaining caption text is plain
+  - ❌ Entire caption bold, mixed bold for number and caption are both errors
+  - No leading space before caption
 
-**[BOLD 일관성]** ← ACS/JACS docx 체크 시 추가 확인
-- 참고문헌 연도 bold (예: **2024**) → ACS 스타일 정상, 수정 불필요
-- 본문 내 이중공백처럼 보이는 공백 → 수식 변수 field object 갭일 가능성 높음, 진짜 오류 아님
-- 섹션명 인라인 참조 bold (예: "as described in the **Analytical methods** section") → JACS 비공식 허용이나 italic 권장. 일관성 확인
-- Author contributions 저자 이니셜 bold (예: **J.H.L.**) → JACS 정상
-- 본문 중 특정 문장만 accidentally bold → 트래킹 변경 잔재 가능성, 확인 필요
+**[BOLD CONSISTENCY]** ← Additional check for ACS/JACS docx
+- Reference year bold (e.g., **2024**) → ACS style normal, no correction needed
+- Spaces in body text that appear as double spaces → likely equation variable field object gap, not a real error
+- Inline section reference bold (e.g., "as described in the **Analytical methods** section") → informal JACS allowance but italic recommended; check consistency
+- Author contributions initials bold (e.g., **J.H.L.**) → JACS normal
+- Accidentally bold sentences in body text → possible tracked changes remnant, needs verification
 
 **[FORMATTING]**
 - Number + unit spacing: 10 mM, 50 °C, 100 rpm
@@ -270,67 +270,67 @@ Supported journal styles:
 
 ---
 
-## 스킬 간 연동
+## Skill Integrations
 
-> 상세 연동 흐름도, 키 매핑, 트리거 분기 규칙은 **COMMONS.md** 참조.
+> See **COMMONS.md** for detailed integration flowcharts, key mappings, and trigger branching rules.
 
-### 입력 연동 (다른 스킬 → manuscript-writer)
+### Input integrations (other skills → manuscript-writer)
 
-| 소스 | 대상 | 용도 |
-|------|------|------|
-| `disc:conclusion` | Discussion 섹션 초안 | 구조화된 논의를 원고 Discussion으로 변환 |
-| `research:references` | References 섹션 | 수집된 참고문헌을 저널 포맷으로 변환 |
-| `exp:result` | Results 섹션 서술 | 실험 데이터/조건을 정확히 서술 |
-| `exp:viz` | Figure/Table 목록 | 시각화 데이터를 Figure 범례에 연결 |
-| `disc:chain` | 종합 분석 활용 | 체인 모드 결과(해석→팩트체크→비교→구조화)를 원고에 반영 |
+| Source | Target | Purpose |
+|--------|--------|---------|
+| `disc:conclusion` | Discussion section draft | Convert structured discussion into manuscript Discussion |
+| `research:references` | References section | Convert collected references to journal format |
+| `exp:result` | Results section description | Accurately describe experimental data/conditions |
+| `exp:viz` | Figure/Table list | Link visualization data to Figure legends |
+| `disc:chain` | Integrated analysis use | Apply chain mode results (interpret→fact-check→compare→structure) to manuscript |
 
-### 출력 연동 (manuscript-writer → 다른 스킬)
+### Output integrations (manuscript-writer → other skills)
 
-| 소스 | 대상 | 트리거 |
-|------|------|--------|
-| `ms:revision` | `exp:protocol` | 리뷰어 추가실험 요청 감지 시 프로토콜 자동 생성 |
-| `ms:errlog` | `disc:action` | 교차검증(S3)에서 논리 에러 발견 시 액션 아이템 생성 |
-| `ms:refs` (부족) | `research:search` | References 부족 시 research-assistant 추가 검색 트리거 |
+| Source | Target | Trigger |
+|--------|--------|---------|
+| `ms:revision` | `exp:protocol` | Auto-generate protocol when reviewer requests additional experiments |
+| `ms:errlog` | `disc:action` | Generate action items when logic error found in cross-check (S3) |
+| `ms:refs` (insufficient) | `research:search` | Trigger additional search from research-assistant when References are insufficient |
 
-### 섹션별 자동 연동
+### Section-level auto integrations
 
-- **Discussion 작성**: disc:conclusion(7단계 구조) + 팩트체크 결과 + 문헌 비교 통합 → 초안 생성. 데이터 없으면 "research-discussion M3 먼저 실행" 안내.
-- **Results 작성**: exp:result(조건/결과) + exp:viz(그래프) → Figure 매핑 → 저널 스타일 서술.
-- **References 변환**: APA 7th 기본 → 저널별 자동 변환 (Nature/ACS/Elsevier/Angewandte).
+- **Writing Discussion**: disc:conclusion (7-step structure) + fact-check results + literature comparison integrated → generate draft. If no data: "Run research-discussion M3 first."
+- **Writing Results**: exp:result (conditions/results) + exp:viz (graphs) → Figure mapping → journal-style description.
+- **Reference conversion**: APA 7th default → auto-convert to journal style (Nature/ACS/Elsevier/Angewandte).
 
-### 리비전 자동 감지
+### Revision auto-detection
 
-| 리뷰어 패턴 | 연동 액션 |
-|------------|----------|
-| "추가 실험 필요" | → experiment-hub M1 프로토콜 생성 |
-| "통계 분석 부족" | → experiment-hub M6 재분석 |
-| "문헌 비교 부족" | → research-assistant M1 추가 검색 |
-| "논리 비약" | → research-discussion M4 액션 아이템 |
+| Reviewer pattern | Integration action |
+|-----------------|-------------------|
+| "Additional experiments needed" | → experiment-hub M1 protocol generation |
+| "Insufficient statistical analysis" | → experiment-hub M6 re-analysis |
+| "Insufficient literature comparison" | → research-assistant M1 additional search |
+| "Logic gap" | → research-discussion M4 action items |
 
 ---
 
-## 주의사항
+## Notes
 
-- 원고 초안은 보조 도구, 최종 텍스트는 연구자 검토/수정
-- 저널 스타일 변환 후 수동 검증 필요
+- Manuscript draft is a supplementary tool; final text requires researcher review/revision
+- Manual verification needed after journal style conversion
 
-## Word 코멘트 달기 (docx comment 삽입)
+## Word Comment Insertion (docx comment)
 
-`add_comments.py` 패턴을 사용할 때 반드시 아래 3가지를 모두 처리해야 Word가 코멘트를 인식함:
+When using the `add_comments.py` pattern, all 3 of the following must be handled for Word to recognize comments:
 
-### 필수 체크리스트
-1. **`word/comments.xml`** — 코멘트 내용 정의
-2. **`word/_rels/document.xml.rels`** — comments 관계(Relationship) 등록
-3. **`[Content_Types].xml`** — `/word/comments.xml` Override 등록 ← **자주 누락되는 항목**
+### Required checklist
+1. **`word/comments.xml`** — defines comment content
+2. **`word/_rels/document.xml.rels`** — registers comments Relationship
+3. **`[Content_Types].xml`** — registers `/word/comments.xml` Override ← **frequently missed item**
 
 ```xml
-<!-- [Content_Types].xml에 반드시 추가 -->
+<!-- Must add to [Content_Types].xml -->
 <Override PartName="/word/comments.xml"
   ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>
 ```
 
-### 재사용 스크립트
+### Reusable script
 `C:\Users\Jahyun\OneDrive - 호서대학교\논문\LRib\LRib Manuscripts\투고 이전\JACS\add_comments.py`
-→ 위 3가지 모두 처리하는 완전한 버전. 새 docx 코멘트 작업 시 이 파일을 복사해 사용.
+→ Complete version handling all 3 items above. Copy this file for new docx comment work.
 
-사용자 요청: $ARGUMENTS
+User request: $ARGUMENTS

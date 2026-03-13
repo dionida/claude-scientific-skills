@@ -1,413 +1,413 @@
 ---
 name: research-discussion
-description: 연구 결과 디스커션 및 기록 도구. (1) 실험 결과 해석 및 논의, (2) 문헌 대비 결과 비교 분석, (3) 논문 Discussion 섹션 논리 구조화, (4) 디스커션 내역 기록/추적에 사용. 연구 미팅, 랩미팅, 논문 작성 시 활용.
+description: Tool for discussing and recording research results. Used for (1) interpreting and discussing experimental results, (2) comparative analysis against literature, (3) structuring the logic of a manuscript Discussion section, (4) recording and tracking discussion history. For research meetings, lab meetings, and manuscript writing.
 ---
 
-# Research Discussion (연구 디스커션)
+# Research Discussion
 
-실험 결과 해석, 연구 논의, 디스커션 기록을 위한 스킬.
+Skill for interpreting experimental results, conducting research discussions, and recording discussion history.
 
-## 핵심 기능
+## Core Functions
 
-1. **결과 해석** — 실험 데이터의 의미 분석 및 해석
-2. **비교 분석** — 문헌 데이터와의 비교, 차이점 논의
-3. **논리 구조화** — Discussion 섹션 작성을 위한 논리 흐름 설계
-4. **디스커션 기록** — 논의 내용, 결론, 후속 과제 기록
-5. **체인 모드** — 해석→팩트체크→비교→구조화를 자동 연결하는 파이프라인
+1. **Result Interpretation** — Analyzing and interpreting the meaning of experimental data
+2. **Comparative Analysis** — Comparing with literature data and discussing differences
+3. **Logic Structuring** — Designing logical flow for Discussion section writing
+4. **Discussion Recording** — Recording discussion content, conclusions, and follow-up tasks
+5. **Chain Mode** — Pipeline that auto-chains interpretation → fact-check → comparison → structuring
 
-## 워크플로우
+## Workflow
 
 ```
-사용자 요청 분석
+Analyze user request
     ↓
-모드 판별: [해석] / [비교] / [구조화] / [기록] / [체인]
+Determine mode: [Interpret] / [Compare] / [Structure] / [Record] / [Chain]
     ↓
-┌─ 단일 모드: 해당 모드 실행
-└─ 체인 모드: 해석 → 팩트체크(research-assistant) → 비교 → 구조화 자동 연결
+├─ Single mode: run selected mode
+└─ Chain mode: Interpret → Fact-check (research-assistant) → Compare → Structure auto-chained
     ↓
-사실관계 확인 필요 시 → research-assistant 팩트체크 자동 호출
+When fact verification needed → auto-call research-assistant for fact-check
     ↓
-실행 & persistent storage 저장
+Execute & save to persistent storage
     ↓
-실험 이력(experiment-manager)과 연동 가능
+Can integrate with experiment history (experiment-manager)
 ```
 
-### 모드 자동 전환 규칙
+### Auto Mode Switching Rules
 
-디스커션 진행 중 다음 조건 충족 시 모드가 자동 전환된다:
+During a discussion, mode switches automatically when these conditions are met:
 
-| 현재 모드 | 전환 조건 | 전환 대상 |
-|-----------|-----------|-----------|
-| 해석 | 해석 중 수치/주장의 정확성 의문 | → 팩트체크 (research-assistant) |
-| 해석 | 해석 완료 후 "문헌에서는?" 질문 | → 비교 분석 |
-| 비교 | 비교 중 문헌 수치 불일치 발견 | → 팩트체크 (research-assistant) |
-| 비교 | 비교 완료 후 "논문에 쓰려면?" | → 논리 구조화 |
-| 구조화 | Discussion 작성 중 근거 부족 | → 팩트체크 (research-assistant) |
-| 모든 모드 | 세션 종료 시 | → 기록 (자동 저장) |
+| Current Mode | Switch Condition | Switch To |
+|-------------|-----------------|----------|
+| Interpret | Doubt about accuracy of a number/claim during interpretation | → Fact-check (research-assistant) |
+| Interpret | After interpretation, "What does the literature say?" | → Comparative Analysis |
+| Compare | Literature value discrepancy found during comparison | → Fact-check (research-assistant) |
+| Compare | After comparison, "How do I write this for a paper?" | → Logic Structuring |
+| Structure | Insufficient evidence found while writing Discussion | → Fact-check (research-assistant) |
+| All modes | Session end | → Record (auto-save) |
 
 ---
 
-## 모드 1: 결과 해석 (Interpret)
+## Mode 1: Result Interpretation (Interpret)
 
-### 트리거
-- "이 결과 어떻게 해석해야 할까?" (→ 메커니즘/맥락 중심 해석)
-- "이 데이터가 의미하는 게 뭐야?"
-- "왜 이런 결과가 나왔을까?" (→ Interaction Matrix 기반 분석)
+### Trigger
+- "How should I interpret this result?" (→ mechanism/context-focused interpretation)
+- "What does this data mean?"
+- "Why did this result occur?" (→ Interaction Matrix-based analysis)
 
-> **분기 기준** (COMMONS.md 참조): 메커니즘/맥락/문헌 중심 해석은 여기(M1), 데이터/추세선/통계 중심 분석은 SKILL-1 M6.
+> **Branching criterion** (see COMMONS.md): Mechanism/context/literature-centered interpretation goes here (M1); data/trendline/statistics-centered analysis goes to SKILL-1 M6.
 
-### 실행 절차
+### Execution Procedure
 
-1. **데이터 확인**: 사용자가 제공한 실험 결과 파악
-2. **맥락 수집** (필수): 아래 체크리스트 확인 → 미확인 항목은 사용자에게 질문
-3. **해석 제시**: 가능한 해석들을 근거와 함께 제시
-4. **추가 검증 제안**: 해석을 확인하기 위한 추가 실험 제안
+1. **Verify data**: Understand the experimental results provided by the user
+2. **Gather context** (required): Check checklist below → ask user about any missing items
+3. **Present interpretation**: Present possible interpretations with supporting evidence
+4. **Suggest further validation**: Propose additional experiments to confirm interpretation
 
-### 맥락 수집 필수 체크리스트
+### Required Context Checklist
 
-해석 전에 **반드시** 아래 항목을 확인한다. 사용자가 제공하지 않은 항목은 가정하지 말고 질문한다.
+**Before** interpreting, **always** verify the following. Do not assume; ask the user for any missing items.
 
 ```
-[필수 확인 항목]
-├─ 반응 온도: ___°C
-├─ pH / 버퍼 종류·농도: ___
-├─ 반응 시간: ___ h
-├─ 기질 종류·농도: ___
-├─ 효소 종류·농도 (각 효소별): ___
-├─ 보조인자/공기질 (ATP, NAD⁺, 금속이온, AcP 등): ___
-├─ 반응 부피/스케일: ___
-└─ 기존 이력: storage 조회 (exp:log, disc:session)
+[Required items]
+├─ Reaction temperature: ___°C
+├─ pH / buffer type and concentration: ___
+├─ Reaction time: ___ h
+├─ Substrate type and concentration: ___
+├─ Enzyme type and concentration (per enzyme): ___
+├─ Cofactors/co-substrates (ATP, NAD⁺, metal ions, AcP, etc.): ___
+├─ Reaction volume/scale: ___
+└─ Past history: query storage (exp:log, disc:session)
 
-[선택 확인 항목 — 해당 시]
-├─ 산소 조건 (호기/혐기): ___
-├─ 효소 유래 (균주/재조합): ___
-├─ 정제 수준 (crude/purified): ___
-└─ 분석 방법 (HPLC, UV, etc.): ___
+[Optional items — when applicable]
+├─ Oxygen conditions (aerobic/anaerobic): ___
+├─ Enzyme source (strain/recombinant): ___
+├─ Purification level (crude/purified): ___
+└─ Analytical method (HPLC, UV, etc.): ___
 ```
 
-**원칙**: 온도, pH, 기질·효소 농도를 모르면 해석의 정확도가 크게 떨어진다. 가정 금지.
+**Principle**: Without knowing temperature, pH, and substrate/enzyme concentrations, interpretation accuracy degrades significantly. Do not assume.
 
-### 결과 해석 형식
+### Result Interpretation Output Format
 
 ```
 ═══════════════════════════════════════════════════
-           결과 해석
+           Result Interpretation
 ═══════════════════════════════════════════════════
-실험: [experiment title/ID]
-관찰된 결과: [observed results]
+Experiment: [experiment title/ID]
+Observed results: [observed results]
 
 ──────────────────────────────────────────────────
-해석 1 (가장 유력) ★★★
+Interpretation 1 (most likely) ★★★
 ──────────────────────────────────────────────────
-설명: [interpretation]
-근거:
-├─ [evidence 1 - 데이터 기반]
-├─ [evidence 2 - 문헌 기반]
-└─ [evidence 3 - 메커니즘 기반]
-확인 방법: [how to verify]
+Explanation: [interpretation]
+Evidence:
+├─ [evidence 1 - data-based]
+├─ [evidence 2 - literature-based]
+└─ [evidence 3 - mechanism-based]
+How to verify: [how to verify]
 
 ──────────────────────────────────────────────────
-해석 2 (대안) ★★☆
+Interpretation 2 (alternative) ★★☆
 ──────────────────────────────────────────────────
-설명: [alternative interpretation]
-근거: [evidence]
-확인 방법: [how to verify]
+Explanation: [alternative interpretation]
+Evidence: [evidence]
+How to verify: [how to verify]
 
 ──────────────────────────────────────────────────
-배제된 가능성
+Excluded possibilities
 ──────────────────────────────────────────────────
 ├─ [excluded possibility 1]: [why excluded]
 └─ [excluded possibility 2]: [why excluded]
 
-결론 & 권장 사항:
+Conclusion & Recommendations:
 [summary and recommended next steps]
 ═══════════════════════════════════════════════════
 ```
 
-### 생명공학 실험 해석 체크리스트
+### Biotechnology Experiment Interpretation Checklist
 
-**기본 항목:**
-- **효소 반응**: 전환율 변화 원인 (기질 억제, 생성물 억제, pH 변화, 효소 실활)
-- **전세포 촉매**: 세포 생존율, 투과성, 대사 경쟁, 독성 영향
-- **HPLC 분석**: 피크 변화, 체류시간 이동, 신규 피크, 정량적 변화
-- **단백질 발현**: 발현량, 가용성, 활성, 폴딩
+**Basic items:**
+- **Enzyme reactions**: Causes of conversion change (substrate inhibition, product inhibition, pH shift, enzyme inactivation)
+- **Whole-cell catalysis**: Cell viability, permeability, metabolic competition, toxicity effects
+- **HPLC analysis**: Peak changes, retention time shifts, new peaks, quantitative changes
+- **Protein expression**: Expression level, solubility, activity, folding
 
-### 반응계 물질 상호작용 분석 (Interaction Matrix)
+### Reaction System Substance Interaction Analysis (Interaction Matrix)
 
-해석 시 반응계에 존재하는 **모든 물질 간 상호작용**을 체계적으로 스캔한다. 단일 원인만 찾지 말고, 물질 간 복합 작용을 반드시 고려한다.
+During interpretation, systematically scan **all interactions between substances** in the reaction system. Do not search for a single cause; always consider combined effects between substances.
 
-**분석 절차:**
+**Analysis procedure:**
 ```
-Step 1: 반응계 물질 목록 작성
-  ├─ 기질 (substrate)
-  ├─ 생성물 (product)
-  ├─ 효소 (enzyme) — 각각
-  ├─ 보조인자/공기질 (ATP, NAD⁺, AcP, PEP 등)
-  ├─ 금속이온 (Mg²⁺, Mn²⁺, Co²⁺ 등)
-  ├─ 버퍼 성분
-  └─ 기타 첨가제
+Step 1: List all substances in the reaction system
+  ├─ substrate
+  ├─ product
+  ├─ enzyme(s) — each individually
+  ├─ cofactors/co-substrates (ATP, NAD⁺, AcP, PEP, etc.)
+  ├─ metal ions (Mg²⁺, Mn²⁺, Co²⁺, etc.)
+  ├─ buffer components
+  └─ other additives
 
-Step 2: 상호작용 매트릭스 작성 (아래 5개 카테고리)
+Step 2: Build interaction matrix (5 categories below)
 
-Step 3: 시간 의존성 평가 — 반응 진행에 따라
-        물질 조성이 변하면 상호작용도 변함
-```
-
-**카테고리 1: 화학적 안정성 / 분해**
-```
-각 물질이 반응 조건(온도, pH, 금속이온)에서 안정한가?
-├─ 자발적 가수분해: AcP, sugar phosphate, ATP 등
-│  · AcP: 중성 pH 반감기 수 시간, Mg²⁺·고온 촉진
-│  · Sugar phosphate: 산성 pH에서 가수분해 가속
-│  · ATP: Mg²⁺ 존재 시 비교적 안정, 고온에서 분해
-├─ 이성화/라세미화: 당류의 epimerization, 아미노산 라세미화
-├─ 산화: 금속이온 촉매 산화, 공기 접촉 산화 (DTT, 티올 등)
-└─ 금속이온에 의한 촉진/억제: Mg²⁺가 AcP 분해 촉진,
-   Ca²⁺가 효소 구조 안정화 등
+Step 3: Evaluate time dependence — as the reaction progresses,
+        composition changes → interactions change
 ```
 
-**카테고리 2: 물질-효소 비효소적 변형**
+**Category 1: Chemical stability / degradation**
 ```
-반응계 물질이 효소를 화학적으로 변형하는가?
-├─ 아세틸화: AcP, AcCoA → Lys ε-amino기 비효소적 아세틸화
-│  · 활성부위 Lys 변형 시 비가역적 실활
-│  · in vitro에서는 deacetylase 부재 → 누적
-│  · 인산기 결합부위에 AcP 직접 결합 → 기질경쟁 + 아세틸화
-├─ 인산화: AcP → His, Asp 잔기 인산화
-├─ 글리케이션: sugar, sugar phosphate → Lys과 Schiff base
-├─ 산화적 변형: H₂O₂, ROS → Cys, Met 산화
-└─ 킬레이션: EDTA, 시트르산이 필수 금속이온 제거 → 실활
-```
-
-**카테고리 3: 물질-물질 직접 반응 / 용해도**
-```
-물질끼리 비효소적으로 반응하거나 침전하는가?
-├─ 금속-인산 침전: Mg²⁺/Ca²⁺ + Pi → 불용성 인산염
-│  · 반응 중 Pi 축적 시 금속이온 격리 → 효소 활성 저하
-├─ 금속-기질 킬레이트: 당 인산 + 금속이온 → 킬레이트
-│  · 유효 기질 농도 감소
-├─ 기질 간 비효소적 반응: 당 + 아민 → 갈변(Maillard)
-│  · 장시간 고온 반응에서 고려
-├─ pH 변화 유발: acetate 생성 → pH 저하
-│  · 약한 버퍼에서 유의미
-└─ 용해도 한계: 고농도 기질/생성물 → 석출
-   · sugar phosphate, 보조인자 결정화
+Is each substance stable under reaction conditions (temperature, pH, metal ions)?
+├─ Spontaneous hydrolysis: AcP, sugar phosphate, ATP, etc.
+│  · AcP: half-life several hours at neutral pH, accelerated by Mg²⁺ and heat
+│  · Sugar phosphate: hydrolysis accelerated at acidic pH
+│  · ATP: relatively stable with Mg²⁺, degrades at high temperature
+├─ Isomerization/racemization: sugar epimerization, amino acid racemization
+├─ Oxidation: metal-catalyzed oxidation, air-contact oxidation (DTT, thiols, etc.)
+└─ Metal ion facilitation/inhibition: Mg²⁺ promotes AcP hydrolysis,
+   Ca²⁺ stabilizes enzyme structure, etc.
 ```
 
-**카테고리 4: 억제 (Inhibition)**
+**Category 2: Substance-enzyme non-enzymatic modification**
 ```
-물질이 효소를 직접 억제하는가?
-├─ 기질 억제: 고농도 기질이 역으로 활성 저하
-├─ 생성물 억제: 생성물이 활성부위에 결합
-├─ 보조인자 부산물 억제: ADP가 ATP 결합부위 경쟁,
-│  NAD⁺/NADH 비율 변화
-├─ 비경쟁/반경쟁 억제: 알로스테릭 부위 결합
-│  · ATP, PEP, OAA 등이 알로스테릭 효과를 가질 수 있음
-├─ 역반응 평형: 가역 반응에서 생성물 축적 → 평형 역전
+Do substances in the reaction system chemically modify the enzyme?
+├─ Acetylation: AcP, AcCoA → non-enzymatic acetylation of Lys ε-amino group
+│  · Irreversible inactivation if active site Lys is modified
+│  · No deacetylase in vitro → accumulation
+│  · AcP binds directly to phosphate binding site → substrate competition + acetylation
+├─ Phosphorylation: AcP → His, Asp residue phosphorylation
+├─ Glycation: sugar, sugar phosphate → Schiff base with Lys
+├─ Oxidative modification: H₂O₂, ROS → Cys, Met oxidation
+└─ Chelation: EDTA, citrate removes essential metal ions → inactivation
+```
+
+**Category 3: Substance-substance direct reaction / solubility**
+```
+Do substances react non-enzymatically with each other or precipitate?
+├─ Metal-phosphate precipitation: Mg²⁺/Ca²⁺ + Pi → insoluble phosphate salt
+│  · As Pi accumulates during reaction, metal ions sequestered → enzyme activity decreases
+├─ Metal-substrate chelation: sugar phosphate + metal ions → chelation
+│  · Effective substrate concentration decreases
+├─ Non-enzymatic substrate-substrate reaction: sugar + amine → Maillard browning
+│  · Consider in long-time, high-temperature reactions
+├─ pH change induction: acetate accumulation → pH decrease
+│  · Significant with weak buffer
+└─ Solubility limit: high concentration substrate/product → precipitation
+   · Sugar phosphate, cofactor crystallization
+```
+
+**Category 4: Inhibition**
+```
+Does a substance directly inhibit an enzyme?
+├─ Substrate inhibition: high substrate concentration paradoxically decreases activity
+├─ Product inhibition: product binds to active site
+├─ Cofactor byproduct inhibition: ADP competes with ATP binding site,
+│  NAD⁺/NADH ratio change
+├─ Non-competitive/uncompetitive inhibition: allosteric site binding
+│  · ATP, PEP, OAA, etc. may have allosteric effects
+├─ Reverse reaction equilibrium: product accumulation in reversible reactions → equilibrium reversal
 │  · XylA (xylose ⇌ xylulose), AckA (AcP+ADP ⇌ ATP+acetate)
-└─ Dead-end 억제: 기질 유사체가 활성부위 점유
+└─ Dead-end inhibition: substrate analogue occupies active site
 ```
 
-**카테고리 5: 시간 의존적 변화**
+**Category 5: Time-dependent changes**
 ```
-반응 진행에 따라 상호작용 양상이 어떻게 바뀌는가?
-├─ 초기 (0-30min): 기질 충분, 보조인자 안정 → 정상 반응
-├─ 중기 (30min-2h): AcP 분해 시작, 아세틸화 누적,
-│  acetate 축적, pH 변화 시작
-├─ 후기 (2h+): 보조인자 고갈, 효소 변형 포화,
-│  평형 도달, 침전물 형성 가능
-└─ 시점별 핵심 질문:
-   · "어떤 물질이 먼저 고갈/분해되는가?"
-   · "어떤 부산물이 가장 빠르게 축적되는가?"
-   · "시간에 따라 어떤 새로운 상호작용이 발생하는가?"
+How does the interaction pattern change as the reaction progresses?
+├─ Early (0-30 min): substrate sufficient, cofactor stable → normal reaction
+├─ Mid (30 min-2 h): AcP hydrolysis begins, acetylation accumulates,
+│  acetate accumulates, pH change begins
+├─ Late (2 h+): cofactor depletion, enzyme modification saturated,
+│  equilibrium reached, precipitate may form
+└─ Key questions per time point:
+   · "Which substance is depleted/degraded first?"
+   · "Which byproduct accumulates fastest?"
+   · "What new interactions arise over time?"
 ```
 
-### 상호작용 매트릭스 작성 예시
+### Interaction Matrix Example
 
 ```
-        │ XylA  │ XylB  │ AckA  │ Xylose│ Xu5P  │ AcP   │ ATP   │ Mg²⁺  │ Acetate
+        │ XylA  │ XylB  │ AckA  │Xylose │ Xu5P  │ AcP   │ ATP   │ Mg²⁺  │Acetate
 ────────┼───────┼───────┼───────┼───────┼───────┼───────┼───────┼───────┼────────
-XylA    │   —   │       │       │ 기질  │       │아세틸 │       │보조인 │
-        │       │       │       │       │       │ 화위험│       │자필수 │
-XylB    │       │   —   │       │       │ 생성물│아세틸 │ 기질  │보조인 │
-        │       │       │       │       │       │ 화위험│       │자필수 │
-AckA    │       │       │   —   │       │       │ 기질  │ 생성물│       │생성물
-        │       │       │       │       │       │       │       │       │역반응
-AcP     │아세틸화│아세틸화│ 기질  │       │       │자발적 │       │분해   │
-        │       │       │       │       │       │가수분해│      │촉진   │
-Mg²⁺    │필수   │필수   │       │       │킬레이트│분해   │안정화 │   —   │
-        │       │       │       │       │가능   │촉진   │       │       │
+XylA    │   —   │       │       │substr │       │acetyl-│       │cofac- │
+        │       │       │       │       │       │ation  │       │tor req│
+XylB    │       │   —   │       │       │product│acetyl-│substr │cofac- │
+        │       │       │       │       │       │ation  │       │tor req│
+AckA    │       │       │   —   │       │       │substr │product│       │product
+        │       │       │       │       │       │       │       │       │rev.rxn
+AcP     │acetyl.│acetyl.│substr │       │       │spont. │       │degrad │
+        │       │       │       │       │       │hydrol.│       │accel. │
+Mg²⁺   │req.   │req.   │       │       │chelate│degrad │stabil.│   —   │
+        │       │       │       │       │poss.  │accel. │       │       │
 ```
 
-### 적용 규칙
+### Application Rules
 
-1. **항상 적용**: 반응계에 3종 이상 물질이 존재하는 모든 in vitro 실험
-2. **간이 적용**: 단일 효소 반응 — 카테고리 2, 4만 체크
-3. **전체 적용**: 다효소 캐스케이드, ATP 재생 시스템 포함 반응
-4. **시간축 필수**: 반응 정지/속도 변화 문제 시 카테고리 5 반드시 수행
-5. **검색 키워드**: 상호작용이 의심되면 `{물질A} {물질B} inhibition OR inactivation OR stability OR interaction`으로 문헌 검색
+1. **Always apply**: All in vitro experiments with 3+ substances in the reaction system
+2. **Simplified**: Single-enzyme reactions — check Categories 2 and 4 only
+3. **Full application**: Multi-enzyme cascades, reactions with ATP regeneration systems
+4. **Time axis required**: If reaction arrest or velocity change is the problem, always do Category 5
+5. **Search keywords**: If interaction suspected: `{substanceA} {substanceB} inhibition OR inactivation OR stability OR interaction`
 
 ---
 
-## 모드 2: 비교 분석 (Compare)
+## Mode 2: Comparative Analysis (Compare)
 
-### 트리거
-- "문헌이랑 비교해줘" (→ 내 결과 vs 문헌 데이터)
-- "다른 연구 결과랑 어떻게 달라?"
-- "이 수율이 높은 편이야?"
+### Trigger
+- "Compare with the literature" (→ my results vs. literature data)
+- "How is it different from other studies?"
+- "Is this yield high?"
 
-> **분기 기준** (COMMONS.md 참조): 문헌 대비 비교는 여기(M2), 내 실험끼리 비교는 SKILL-1 M7.
+> **Branching criterion** (see COMMONS.md): Comparison against literature goes here (M2); comparison between your own experiments goes to SKILL-1 M7.
 
-### 실행 절차
+### Execution Procedure
 
-1. **비교 대상 설정**: 사용자 결과 + 문헌 데이터
-2. **문헌 검색**: 유사 시스템의 보고된 결과 탐색 (web_search)
-   - 기본 검색: {효소명} + {반응/기질} + {조건 키워드}
-   - **상호작용 검색** (Interaction Matrix에서 위험 식별 시):
-     `{물질A} {물질B} inhibition OR inactivation OR stability OR interaction`
-     예) "acetyl phosphate xylulokinase inactivation"
-     예) "magnesium phosphate precipitation enzyme cascade"
-3. **비교표 생성**: 조건별, 결과별 체계적 비교
-4. **차이 분석**: 차이의 원인 논의 (화학적 상호작용 포함)
+1. **Set comparison targets**: User results + literature data
+2. **Literature search**: Find reported results for similar systems (web_search)
+   - Basic search: {enzyme name} + {reaction/substrate} + {condition keywords}
+   - **Interaction search** (when risks identified in Interaction Matrix):
+     `{substanceA} {substanceB} inhibition OR inactivation OR stability OR interaction`
+     e.g. "acetyl phosphate xylulokinase inactivation"
+     e.g. "magnesium phosphate precipitation enzyme cascade"
+3. **Generate comparison table**: Systematic comparison by condition and outcome
+4. **Analyze differences**: Discuss causes of differences (including chemical interactions)
 
-### 비교 분석 형식
-
-```
-═══════════════════════════════════════════════════
-           비교 분석
-═══════════════════════════════════════════════════
-비교 항목: [what is being compared]
-
-비교표:
-──────────────────────────────────────────────────
-              | 본 연구    | (Author1, Year) | (Author2, Year)
-──────────────────────────────────────────────────
-효소          | [enzyme]   | [enzyme]        | [enzyme]
-기질          | [sub]      | [sub]           | [sub]
-온도          | [temp]     | [temp]          | [temp]
-pH            | [pH]       | [pH]            | [pH]
-시간          | [time]     | [time]          | [time]
-전환율        | [conv]     | [conv]          | [conv]
-수율          | [yield]    | [yield]         | [yield]
-──────────────────────────────────────────────────
-
-차이점 분석:
-├─ 우위 요소: [what's better and why]
-├─ 열위 요소: [what's worse and why]
-└─ 차이 원인: [possible reasons]
-
-의의 (Significance):
-[이 결과가 갖는 학술적/실용적 의미]
-
-개선 가능성:
-[어떻게 하면 더 나은 결과를 얻을 수 있는지]
-═══════════════════════════════════════════════════
-```
-
----
-
-## 모드 3: 논리 구조화 (Structure)
-
-### 트리거
-- "Discussion 어떻게 쓸까?"
-- "논의 구조 잡아줘"
-- "결과 정리해서 논문에 넣을 수 있게 해줘"
-
-### Discussion 논리 구조
+### Comparative Analysis Output Format
 
 ```
 ═══════════════════════════════════════════════════
-           Discussion 논리 구조
+           Comparative Analysis
 ═══════════════════════════════════════════════════
+Comparison item: [what is being compared]
 
-1. 핵심 발견 요약 (Opening Statement)
-   "본 연구에서 [main finding]을 확인하였다."
-
-2. 결과 해석 (Interpretation)
-   ├─ 주요 결과 1의 의미
-   │   ├─ 데이터 근거
-   │   └─ 메커니즘적 설명
-   ├─ 주요 결과 2의 의미
-   └─ 결과 간 연결성
-
-3. 문헌 비교 (Comparison with Literature)
-   ├─ 일치하는 보고: (Author, Year) — DOI 링크
-   ├─ 상이한 보고: (Author, Year) → 차이 원인 — DOI 링크
-   └─ 본 연구의 차별점
-
-4. 기여 & 의의 (Significance)
-   ├─ 학술적 기여: [contribution]
-   ├─ 실용적 의의: [practical impact]
-   └─ 기존 지식 확장: [how this extends knowledge]
-
-5. 한계점 (Limitations)
-   ├─ 실험적 한계: [limitations]
-   └─ 해석의 한계: [caveats]
-
-6. 향후 연구 (Future Directions)
-   ├─ 단기 과제: [immediate next steps]
-   └─ 장기 과제: [long-term goals]
-
-7. 결론 (Concluding Statement)
-   [1-2문장 핵심 메시지]
-
+Comparison table:
 ──────────────────────────────────────────────────
-논리 흐름 점검:
-├─ 각 단락이 자연스럽게 연결되는가? [Y/N]
-├─ 모든 주요 결과가 논의되었는가? [Y/N]
-├─ 과잉 해석은 없는가? [Y/N]
-└─ 결론이 데이터에 의해 지지되는가? [Y/N]
+              | This study  | (Author1, Year) | (Author2, Year)
+──────────────────────────────────────────────────
+Enzyme        | [enzyme]    | [enzyme]        | [enzyme]
+Substrate     | [sub]       | [sub]           | [sub]
+Temperature   | [temp]      | [temp]          | [temp]
+pH            | [pH]        | [pH]            | [pH]
+Time          | [time]      | [time]          | [time]
+Conversion    | [conv]      | [conv]          | [conv]
+Yield         | [yield]     | [yield]         | [yield]
+──────────────────────────────────────────────────
+
+Difference analysis:
+├─ Advantages: [what's better and why]
+├─ Disadvantages: [what's worse and why]
+└─ Causes of difference: [possible reasons]
+
+Significance:
+[academic/practical significance of these results]
+
+Improvement potential:
+[how better results could be obtained]
 ═══════════════════════════════════════════════════
 ```
 
 ---
 
-## 모드 4: 디스커션 기록 (Record)
+## Mode 3: Logic Structuring (Structure)
 
-### 트리거
-- "오늘 논의 내용 기록해줘"
-- "디스커션 내역 보여줘"
-- "지난번에 뭘 논의했었지?"
+### Trigger
+- "How should I write the Discussion?"
+- "Help me structure the discussion"
+- "Organize the results so I can put them in a paper"
 
-### Persistent Storage 구조
+### Discussion Logic Structure
 
-**키 구조:**
-- `disc:session:{date}:{id}` — 디스커션 세션 기록
-- `disc:conclusion:{topic}` — 주제별 결론 모음
-- `disc:action:{date}` — 액션 아이템
-- `disc:index` — 전체 디스커션 인덱스
+```
+═══════════════════════════════════════════════════
+           Discussion Logic Structure
+═══════════════════════════════════════════════════
 
-### 디스커션 세션 기록 형식
+1. Key Finding Summary (Opening Statement)
+   "In this study, [main finding] was demonstrated."
+
+2. Result Interpretation
+   ├─ Significance of main result 1
+   │   ├─ Data evidence
+   │   └─ Mechanistic explanation
+   ├─ Significance of main result 2
+   └─ Connections between results
+
+3. Comparison with Literature
+   ├─ Consistent reports: (Author, Year) — DOI link
+   ├─ Inconsistent reports: (Author, Year) → cause of difference — DOI link
+   └─ Distinguishing features of this study
+
+4. Contribution & Significance
+   ├─ Academic contribution: [contribution]
+   ├─ Practical significance: [practical impact]
+   └─ Extension of existing knowledge: [how this extends knowledge]
+
+5. Limitations
+   ├─ Experimental limitations: [limitations]
+   └─ Interpretive limitations: [caveats]
+
+6. Future Directions
+   ├─ Short-term tasks: [immediate next steps]
+   └─ Long-term goals: [long-term goals]
+
+7. Concluding Statement
+   [1-2 sentence key message]
+
+──────────────────────────────────────────────────
+Logic flow check:
+├─ Do paragraphs connect naturally? [Y/N]
+├─ Are all main results discussed? [Y/N]
+├─ No over-interpretation? [Y/N]
+└─ Is the conclusion supported by data? [Y/N]
+═══════════════════════════════════════════════════
+```
+
+---
+
+## Mode 4: Discussion Recording (Record)
+
+### Trigger
+- "Record today's discussion"
+- "Show me the discussion history"
+- "What did we discuss last time?"
+
+### Persistent Storage Structure
+
+**Key structure:**
+- `disc:session:{date}:{id}` — discussion session record
+- `disc:conclusion:{topic}` — conclusions by topic
+- `disc:action:{date}` — action items
+- `disc:index` — full discussion index
+
+### Discussion Session Record Format
 
 ```json
 {
   "id": "DISC-2026-001",
   "date": "2026-02-14",
-  "topic": "L-ribose 전환 효율 저하 원인 분석",
-  "participants": "랩미팅",
+  "topic": "Analysis of reduced L-ribose conversion efficiency",
+  "participants": "lab meeting",
   "related_experiments": ["EXP-2026-001", "EXP-2026-002"],
   "discussion_points": [
     {
-      "point": "pH 변화가 전환율 저하의 주요 원인",
-      "evidence": "pH 7.5→6.8 변화 관찰",
-      "consensus": "합의",
-      "action": "버퍼 농도 50→100 mM 증가 테스트"
+      "point": "pH shift is the primary cause of conversion decrease",
+      "evidence": "pH 7.5→6.8 shift observed",
+      "consensus": "agreed",
+      "action": "Test increasing buffer concentration 50→100 mM"
     },
     {
-      "point": "효소 안정성 문제 가능성",
-      "evidence": "24시간 후 활성 60% 감소",
-      "consensus": "추가 확인 필요",
-      "action": "열안정성 측정 실험 계획"
+      "point": "Possible enzyme stability issue",
+      "evidence": "60% activity decrease after 24 hours",
+      "consensus": "needs further confirmation",
+      "action": "Plan thermostability measurement experiment"
     }
   ],
   "conclusions": [
-    "pH 유지가 최우선 해결 과제",
-    "효소 안정성은 보조적 요인으로 판단"
+    "pH maintenance is the top priority issue",
+    "Enzyme stability judged as a secondary factor"
   ],
   "action_items": [
     {
-      "task": "버퍼 농도 증가 실험",
-      "assignee": "본인",
+      "task": "Buffer concentration increase experiment",
+      "assignee": "self",
       "deadline": "2026-02-18",
       "status": "pending"
     }
@@ -416,33 +416,33 @@ pH            | [pH]       | [pH]            | [pH]
 }
 ```
 
-### 디스커션 이력 조회
+### Discussion History Query
 
-**조회 방식:**
-- **전체 목록**: 시간순 디스커션 세션 목록
-- **주제별**: 특정 주제 관련 모든 논의 내역
-- **액션 아이템**: 미완료 액션 아이템 목록
-- **실험 연동**: 특정 실험에 관련된 모든 디스커션
+**Query types:**
+- **Full list**: Chronological list of discussion sessions
+- **By topic**: All discussions related to a specific topic
+- **Action items**: List of incomplete action items
+- **Experiment link**: All discussions related to a specific experiment
 
-### 디스커션 이력 요약
+### Discussion History Summary
 
 ```
 ═══════════════════════════════════════════════════
-           디스커션 이력 요약
+           Discussion History Summary
 ═══════════════════════════════════════════════════
-기간: [start] ~ [end]
-총 세션 수: [N]회
+Period: [start] ~ [end]
+Total sessions: [N]
 
-주요 결론 변천:
+Key conclusion evolution:
 ├─ [date]: [conclusion 1]
-├─ [date]: [conclusion 2 - 수정됨]
-└─ [date]: [conclusion 3 - 최종]
+├─ [date]: [conclusion 2 - revised]
+└─ [date]: [conclusion 3 - final]
 
-미완료 액션 아이템:
-├─ [task 1] — 기한: [deadline] — 상태: [status]
-└─ [task 2] — 기한: [deadline] — 상태: [status]
+Incomplete action items:
+├─ [task 1] — deadline: [deadline] — status: [status]
+└─ [task 2] — deadline: [deadline] — status: [status]
 
-핵심 의사결정 기록:
+Key decision records:
 ├─ [decision 1]: [rationale]
 └─ [decision 2]: [rationale]
 ═══════════════════════════════════════════════════
@@ -450,119 +450,119 @@ pH            | [pH]       | [pH]            | [pH]
 
 ---
 
-## 모드 5: 체인 모드 (Chain)
+## Mode 5: Chain Mode (Chain)
 
-### 트리거
-- "결과 해석부터 Discussion까지 한 번에 해줘"
-- "논문용으로 전체 분석해줘"
-- "이 데이터 종합 분석"
-- 명시적으로 "체인" 또는 "파이프라인" 언급 시
+### Trigger
+- "Do everything from interpreting results to Discussion all at once"
+- "Full analysis for the paper"
+- "Comprehensive analysis of this data"
+- When "chain" or "pipeline" is explicitly mentioned
 
-### 실행 절차 (자동 파이프라인)
+### Execution Procedure (Automated Pipeline)
 
 ```
-[Step 1] 결과 해석 (Interpret)
-    │  사용자 데이터 → 해석 제시
+[Step 1] Result Interpretation (Interpret)
+    │  User data → present interpretation
     │
-    ▼ 해석 중 수치/주장 발견 시 자동 트리거
-[Step 2] 사실관계 확인 (Fact-Check → research-assistant 연동)
-    │  해석에서 언급된 수치/조건을 문헌으로 교차 검증
-    │  research-assistant의 팩트체크 모드 호출
-    │  결과: ✅ 확인 / ⚠️ 부분확인 / ❌ 불일치
+    ▼ Auto-trigger when numbers/claims found during interpretation
+[Step 2] Fact Verification (Fact-Check → integrate with research-assistant)
+    │  Cross-validate numbers/conditions mentioned in interpretation against literature
+    │  Call research-assistant's fact-check mode
+    │  Result: ✅ Confirmed / ⚠️ Partially confirmed / ❌ Inconsistent
     │
-    ▼ 검증된 데이터로
-[Step 3] 비교 분석 (Compare)
-    │  팩트체크에서 수집된 문헌 + 추가 검색으로 비교표 생성
+    ▼ With verified data
+[Step 3] Comparative Analysis (Compare)
+    │  Create comparison table from literature gathered in fact-check + additional searches
     │
-    ▼ 비교 결과를 바탕으로
-[Step 4] 논리 구조화 (Structure)
-    │  Discussion 7단계 구조 생성
-    │  논리 흐름 점검 체크리스트 수행
+    ▼ Based on comparison results
+[Step 4] Logic Structuring (Structure)
+    │  Generate 7-step Discussion structure
+    │  Execute logic flow checklist
     │
-    ▼ 자동
-[Step 5] 기록 (Record)
-    │  전체 체인 결과를 persistent storage에 저장
-    └→ disc:chain:{date}:{id} 키로 저장
+    ▼ Automatic
+[Step 5] Recording (Record)
+    │  Save full chain results to persistent storage
+    └→ Save with key disc:chain:{date}:{id}
 ```
 
-### 체인 모드 출력 형식
+### Chain Mode Output Format
 
 ```
 ═══════════════════════════════════════════════════
-           종합 분석 보고서 (Chain Mode)
+           Comprehensive Analysis Report (Chain Mode)
 ═══════════════════════════════════════════════════
-실험: [experiment title/ID]
-분석일: [date]
-파이프라인: 해석 → 팩트체크 → 비교 → 구조화
+Experiment: [experiment title/ID]
+Analysis date: [date]
+Pipeline: Interpret → Fact-check → Compare → Structure
 
 ──────────────────────────────────────────────────
-STEP 1. 결과 해석
+STEP 1. Result Interpretation
 ──────────────────────────────────────────────────
-[해석 결과 — 모드 1 형식 준용]
+[Interpretation results — follow Mode 1 format]
 
 ──────────────────────────────────────────────────
-STEP 2. 사실관계 확인
+STEP 2. Fact Verification
 ──────────────────────────────────────────────────
-확인 항목 1: [claim/value]
-  판정: ✅/⚠️/❌
-  근거: (Author, Year) — DOI 링크
-확인 항목 2: [claim/value]
-  판정: ✅/⚠️/❌
-  근거: (Author, Year) — DOI 링크
+Item 1: [claim/value]
+  Verdict: ✅/⚠️/❌
+  Evidence: (Author, Year) — DOI link
+Item 2: [claim/value]
+  Verdict: ✅/⚠️/❌
+  Evidence: (Author, Year) — DOI link
 
 ──────────────────────────────────────────────────
-STEP 3. 비교 분석
+STEP 3. Comparative Analysis
 ──────────────────────────────────────────────────
-[비교표 + 차이 분석 — 모드 2 형식 준용]
+[Comparison table + difference analysis — follow Mode 2 format]
 
 ──────────────────────────────────────────────────
-STEP 4. Discussion 구조
+STEP 4. Discussion Structure
 ──────────────────────────────────────────────────
-[7단계 논리 구조 — 모드 3 형식 준용]
+[7-step logic structure — follow Mode 3 format]
 
 ──────────────────────────────────────────────────
-종합 결론
+Overall Conclusion
 ──────────────────────────────────────────────────
-[전체 파이프라인에서 도출된 핵심 결론]
-[팩트체크에서 확인/수정된 사항 반영]
+[Key conclusions derived from full pipeline]
+[Incorporating confirmed/corrected items from fact-check]
 
-참고문헌 (References)
+References
 ──────────────────────────────────────────────────
-[APA 7th, DOI 필수]
+[APA 7th, DOI required]
 ═══════════════════════════════════════════════════
 ```
 
-### 팩트체크 자동 호출 규칙
+### Fact-check Auto-invoke Rules
 
-체인 모드에서 research-assistant의 팩트체크 모드가 자동 호출되는 조건:
+In Chain Mode, research-assistant's fact-check mode is auto-invoked when:
 
-1. **수치 검증**: 해석 중 구체적 수치(전환율, Km, kcat, 온도, pH 등)가 언급될 때
-2. **조건 검증**: "~조건에서 ~효소가 최적"과 같은 주장이 나올 때
-3. **메커니즘 검증**: 제시한 메커니즘적 설명이 문헌에 근거하는지 확인
-4. **비교 데이터 검증**: 비교 분석에 사용할 문헌 수치의 정확성 확인
+1. **Numeric verification**: When specific numbers (conversion rate, Km, kcat, temperature, pH, etc.) are mentioned during interpretation
+2. **Condition verification**: When claims like "enzyme X is optimal under condition Y" appear
+3. **Mechanism verification**: Checking whether a proposed mechanistic explanation has literature support
+4. **Comparative data verification**: Confirming accuracy of literature values used in comparative analysis
 
-**팩트체크 호출 프로세스:**
+**Fact-check invocation process:**
 ```
-해석/비교 중 검증 필요 항목 감지
+Detect item needing verification during interpretation/comparison
     ↓
-research-assistant 팩트체크 모드 호출
+Call research-assistant fact-check mode
     ├─ web_search: "{keyword} site:pubmed.ncbi.nlm.nih.gov"
-    ├─ 최소 2개 독립 출처 교차 검증
-    └─ 판정: ✅ 확인 / ⚠️ 부분확인 / ❌ 불일치
+    ├─ Cross-validate with at least 2 independent sources
+    └─ Verdict: ✅ Confirmed / ⚠️ Partially confirmed / ❌ Inconsistent
     ↓
-판정 결과를 현재 모드에 피드백
-    ├─ ✅ → 그대로 진행
-    ├─ ⚠️ → 조건 차이 명시 후 진행
-    └─ ❌ → 해석/비교 내용 수정 후 진행
+Feed verdict back to current mode
+    ├─ ✅ → continue as-is
+    ├─ ⚠️ → note condition differences and continue
+    └─ ❌ → revise interpretation/comparison and continue
 ```
 
-### Persistent Storage (체인 모드 전용)
+### Persistent Storage (Chain Mode only)
 
-**키 구조:**
-- `disc:chain:{date}:{id}` — 체인 모드 전체 결과
-- `disc:chain:factcheck:{date}:{id}` — 체인 중 팩트체크 결과
+**Key structure:**
+- `disc:chain:{date}:{id}` — full chain mode results
+- `disc:chain:factcheck:{date}:{id}` — fact-check results within chain
 
-**저장 데이터:**
+**Stored data:**
 ```json
 {
   "id": "CHAIN-2026-001",
@@ -586,128 +586,128 @@ research-assistant 팩트체크 모드 호출
 
 ---
 
-## 스킬 간 연동
+## Skill Integrations
 
-> 상세 연동 흐름도, 키 매핑, 트리거 분기 규칙은 **COMMONS.md** 참조.
+> See **COMMONS.md** for detailed integration flowcharts, key mappings, and trigger branching rules.
 
-### 본 스킬의 연동 포인트
-- experiment-hub 실험 결과(exp:log) → 해석(M1) 입력
-- 해석/비교 중 수치·주장 검증 → research-assistant 팩트체크 자동 호출
-- 체인 모드(M5) Step 2에서 팩트체크 자동 삽입
-- 액션 아이템(disc:action) → experiment-hub 프로토콜 생성
-- 디스커션 결론 → research-assistant 관련 문헌 추가 탐색
-- Discussion 구조화(M3) 결과(disc:conclusion) → manuscript-writer Discussion 초안으로 전달
-- manuscript-writer 에러 체크(ms:errlog)에서 논리 에러 발견 시 → disc:action 액션 아이템 생성
+### Integration points for this skill
+- experiment-hub experiment results (exp:log) → interpretation (M1) input
+- Numbers/claims in interpretation/comparison → auto-call research-assistant fact-check
+- Chain Mode (M5) Step 2 inserts fact-check automatically
+- Action items (disc:action) → experiment-hub protocol generation
+- Discussion conclusions → research-assistant additional literature search
+- Discussion structuring (M3) results (disc:conclusion) → pass to manuscript-writer Discussion draft
+- When logic error found in manuscript-writer error check (ms:errlog) → create action item in disc:action
 
-### Asana 연동 (team-dashboard 통합)
+### Asana Integration (team-dashboard integration)
 
-**디스커션 시작 시 자동 브리핑:**
+**Auto briefing at discussion start:**
 ```
-디스커션 시작 → "오늘 논의할 팀원" 감지 (이름/프로젝트 언급)
+Discussion starts → detect "team member to discuss today" (name/project mention)
     ↓
-team-dashboard M1 호출 → 해당 팀원 현황 요약
-    ├─ 마감 지연 태스크 (🔴)
-    ├─ 이번 주 마감 (🟡)
-    └─ 진행 중 태스크 목록
+Call team-dashboard M1 → summary of that member's status
+    ├─ Overdue tasks (🔴)
+    ├─ Due this week (🟡)
+    └─ In-progress task list
     ↓
-디스커션 컨텍스트에 포함
+Include in discussion context
 ```
 
-**해석(M1) 중 자동 참조:**
+**Auto reference during Interpretation (M1):**
 ```
-해석 중 팀원명/프로젝트 언급
-    → team-dashboard M3 (크로스레퍼런스) 자동 호출
-    → Asana에서 관련 태스크 검색 + notes에서 실험 조건/결과 추출
-    → Methods & maintenance에서 관련 프로토콜 참조
-```
-
-**액션 아이템 → Asana 태스크 자동 생성:**
-```
-disc:action 도출
-    → team-dashboard M5 (마감기한 추천) → 복잡도 판별 + 팀원 부하 확인
-    → 사용자 확인 후 asana_create_task(project_id, name, assignee, due_on, notes)
+Team member name/project mentioned during interpretation
+    → auto-call team-dashboard M3 (cross-reference)
+    → search related tasks in Asana + extract experiment conditions/results from notes
+    → reference related protocols from Methods & maintenance
 ```
 
-**⚠️ Asana 태스크 출력 규칙 (필수):**
-- 태스크명·서브태스크명 언급 시 **반드시** `[태스크명](permalink_url)` 마크다운 링크로 출력
-- GID만 적거나 따옴표 텍스트로만 쓰는 것 금지
-- permalink_url 없을 경우: `https://app.asana.com/0/0/{gid}/f` 형식 사용
-- opt_fields에 `permalink_url` 항상 포함
+**Action items → auto-create Asana task:**
+```
+disc:action derived
+    → team-dashboard M5 (deadline recommendation) → determine complexity + check member workload
+    → after user confirmation: asana_create_task(project_id, name, assignee, due_on, notes)
+```
 
-**Asana 팀원관리 프로젝트 연동:**
+**Asana task output rules (required):**
+- When mentioning task/subtask names, **always** output as `[task_name](permalink_url)` markdown link
+- Do not use GID alone or quoted text only
+- If permalink_url not available: use `https://app.asana.com/0/0/{gid}/f` format
+- Always include `permalink_url` in opt_fields
+
+**Asana team management project integration:**
 ```
 Workspace: Ribose team (GID: 1202946172929462)
-팀원관리 프로젝트: GID 1213473127047670
-    → 팀원별 현황 추적 태스크 관리
-    → 디스커션 액션 아이템 자동 기록
+Team management project: GID 1213473127047670
+    → Manage per-member status tracking tasks
+    → Auto-record discussion action items
 ```
 
-**키 연결 추가:**
+**Additional key connections:**
 ```
-disc:action → asana_task:{task_gid}     (액션 → Asana 태스크 연결)
-disc:session → team-dashboard:briefing  (세션 시작 → 브리핑 데이터)
+disc:action → asana_task:{task_gid}     (action → Asana task link)
+disc:session → team-dashboard:briefing  (session start → briefing data)
 ```
 
-### manuscript-writer 연동 상세
+### manuscript-writer Integration Details
 
-**구조화(M3) → 원고 Discussion 전달:**
+**Structuring (M3) → pass to manuscript Discussion:**
 ```
-M3 완료 시 disc:conclusion에 저장된 7단계 구조:
-├─ 핵심 발견 요약
-├─ 결과 해석 + 근거
-├─ 문헌 비교
-├─ 기여 & 의의
-├─ 한계점
-├─ 향후 연구
-└─ 결론
+M3 complete → 7-step structure saved in disc:conclusion:
+├─ Key finding summary
+├─ Result interpretation + evidence
+├─ Literature comparison
+├─ Contribution & significance
+├─ Limitations
+├─ Future directions
+└─ Conclusion
     ↓
-manuscript-writer가 조회하여 저널 스타일에 맞는 Discussion 초안 생성
+manuscript-writer queries this and generates Discussion draft in journal style
 ```
 
-**에러 피드백 루프:**
+**Error feedback loop:**
 ```
-manuscript-writer S3(교차검증)
-  → Claim-Evidence 불일치 발견
-  → ms:errlog에 기록
-  → disc:action으로 전달
-  → research-discussion에서 해당 Claim 재논의
+manuscript-writer S3 (cross-validation)
+  → Claim-Evidence inconsistency found
+  → recorded in ms:errlog
+  → passed to disc:action
+  → research-discussion re-discusses that Claim
 ```
 
 ---
 
-## 디스커션 진행 가이드라인
+## Discussion Guidelines
 
-### 질문 프레임워크
-결과 해석 시 다음 질문들을 순서대로 고려:
+### Question Framework
+When interpreting results, consider these questions in order:
 
-1. **What**: 무엇이 관찰되었는가?
-2. **Why**: 왜 이런 결과가 나왔는가?
-3. **So what**: 이것이 왜 중요한가?
-4. **What if**: 다른 조건이었다면 어떠했을까?
-5. **What next**: 다음에 무엇을 해야 하는가?
+1. **What**: What was observed?
+2. **Why**: Why did this result occur?
+3. **So what**: Why does this matter?
+4. **What if**: What if conditions had been different?
+5. **What next**: What should be done next?
 
-### 비판적 사고 체크리스트
-- 상관관계를 인과관계로 착각하지 않았는가?
-- 대조군과의 비교가 적절한가?
-- 재현성이 확보되었는가?
-- 대안적 설명을 충분히 고려했는가?
-- 데이터가 결론을 충분히 뒷받침하는가?
-
----
-
-## 인용 규칙
-
-> 상세 인용 스타일(APA 7th)은 **COMMONS.md** 참조.
-
-**디스커션 특화 인용 예시:**
-- 결과 해석: "유사한 전환율 저하가 기질 억제에 의해 보고된 바 있다 (Kim et al., 2023)."
-- 비교 분석: "Park & Lee (2024)는 동일 효소에서 pH 8.0 조건에서 92% 전환율을 보고하였다."
+### Critical Thinking Checklist
+- Have we mistaken correlation for causation?
+- Is the comparison with controls appropriate?
+- Is reproducibility ensured?
+- Have alternative explanations been sufficiently considered?
+- Does the data adequately support the conclusions?
 
 ---
 
-## 주의사항
+## Citation Rules
 
-> 공통 주의사항은 **COMMONS.md** 참조.
+> See **COMMONS.md** for detailed citation style (APA 7th).
 
-- 체인 모드에서 팩트체크는 핵심 수치 5건 이내로 제한 (도구 호출 효율)
-- Interaction Matrix는 반응계에 3종 이상 물질이 존재하는 모든 in vitro 실험에 적용
+**Discussion-specific citation examples:**
+- Result interpretation: "A similar decrease in conversion has been reported due to substrate inhibition (Kim et al., 2023)."
+- Comparative analysis: "Park & Lee (2024) reported 92% conversion at pH 8.0 with the same enzyme."
+
+---
+
+## Notes
+
+> See **COMMONS.md** for common notes.
+
+- In Chain Mode, limit fact-checking to at most 5 key items (tool call efficiency)
+- Apply the Interaction Matrix to all in vitro experiments with 3+ substances in the reaction system

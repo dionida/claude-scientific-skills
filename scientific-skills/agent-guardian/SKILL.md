@@ -1,71 +1,71 @@
 # agent-guardian
 
-에이전트 적합성 점검 스킬. 스킬 작성/수정 시 자동 활성화.
-점검 에이전트(체커)와 구현 에이전트(모디파이어) 2개로 운영.
+Skill for checking agent suitability. Auto-activates when writing/modifying skills.
+Operates with 2 agents: checker agent and modifier agent.
 
-## 판단 기준
+## Decision Criteria
 
-### Agent 필요 (아래 중 하나라도 해당)
-- 여러 소스 병렬 조회 (PubMed, GitHub, DB 등)
-- 결과물이 크고 오래 걸리는 작업 (논문 섹션, 종합 리뷰)
-- 컨텍스트 오염 우려 (대량 중간 결과)
-- 자율 탐색/판단이 필요한 작업
-- 다수 파일 수정이 포함된 작업
+### Agent Required (if any of the following apply)
+- Parallel queries from multiple sources (PubMed, GitHub, DB, etc.)
+- Large, long-running outputs (paper sections, comprehensive reviews)
+- Context contamination concern (large intermediate results)
+- Tasks requiring autonomous exploration/judgment
+- Tasks involving modification of many files
 
-### Agent 불필요 (직접 실행)
-- 사용자와 중간 확인이 필요한 인터랙티브 작업
-- 단순 참조/조회 (단일 API 호출)
-- 짧고 즉각적인 작업
-- 설계 과정에 유저 판단이 필요한 작업
-
----
-
-## 실행 방식
-
-**반드시 2개의 Agent를 순차 실행:**
-
-### 1단계 — [체커 에이전트]
-
-```
-목적: 모든 SKILL.md 읽고 에이전트 필요 여부 판단
-
-작업:
-1. C:\Users\Jahyun\claude-scientific-skills\scientific-skills\ 하위 모든 SKILL.md 목록 수집
-2. 각 SKILL.md 읽기 (병렬)
-3. 판단 기준에 따라 분류:
-   - needs_agent: [] (Agent 실행 필요 스킬)
-   - no_agent: []   (직접 실행 스킬)
-   - already_set: [] (이미 실행 방식 명시된 스킬)
-4. 분류 결과 반환
-```
-
-### 2단계 — [모디파이어 에이전트]
-
-```
-목적: needs_agent 목록의 SKILL.md 상단에 실행 방식 섹션 추가
-
-추가할 내용 (SKILL.md 최상단 또는 첫 번째 ## 섹션 직전):
----
-## 실행 방식
-이 스킬의 모든 작업은 반드시 Agent tool을 사용해 서브에이전트로 실행할 것.
-직접 실행하지 말고, 작업 전체를 Agent에 위임한다.
----
-
-no_agent 목록은 수정하지 않음.
-already_set 목록도 수정하지 않음.
-
-작업 후 수정된 파일 목록 반환.
-```
+### Agent Not Required (run directly)
+- Interactive tasks requiring mid-process user confirmation
+- Simple lookups/queries (single API call)
+- Short, immediate tasks
+- Tasks requiring user judgment during design
 
 ---
 
-## 완료 보고
+## Execution Method
+
+**Must run 2 Agents sequentially:**
+
+### Step 1 — [Checker Agent]
 
 ```
-[agent-guardian 완료]
-- 총 분석 스킬: N개
-- Agent 필요 → 수정: N개
+Purpose: Read all SKILL.md files and determine whether agents are needed
+
+Tasks:
+1. Collect all SKILL.md files under C:\Users\Jahyun\claude-scientific-skills\scientific-skills\
+2. Read each SKILL.md (in parallel)
+3. Classify by criteria:
+   - needs_agent: [] (skills requiring Agent execution)
+   - no_agent: []   (skills running directly)
+   - already_set: [] (skills with execution method already specified)
+4. Return classification results
+```
+
+### Step 2 — [Modifier Agent]
+
+```
+Purpose: Add execution method section to top of SKILL.md for needs_agent list
+
+Content to add (at top of SKILL.md or just before first ## section):
+---
+## Execution Method
+All tasks in this skill must be run as a subagent using the Agent tool.
+Do not run directly; delegate the entire task to the Agent.
+---
+
+Do not modify no_agent list.
+Do not modify already_set list.
+
+Return list of modified files after work.
+```
+
+---
+
+## Completion Report
+
+```
+[agent-guardian complete]
+- Total skills analyzed: N
+- Agent required → modified: N
   - skill-a, skill-b, ...
-- 직접 실행 유지: N개
-- 이미 설정됨: N개
+- Direct execution maintained: N
+- Already configured: N
 ```

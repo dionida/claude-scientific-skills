@@ -1,84 +1,84 @@
-# Refactoring Workflow - 5단계 리팩토링 가이드
+# Refactoring Workflow - 5-Phase Refactoring Guide
 
-기존 프로젝트를 체계적으로 분석하고 개선하기 위한 상세 워크플로우입니다.
+Detailed workflow for systematically analyzing and improving existing projects.
 
 ## Overview
 
-이 워크플로우는 **5단계**로 구성됩니다:
-1. **분석** - 현재 상태 파악
-2. **구조 리팩토링** - 파일/디렉토리 정리
-3. **SOLID 검증** - solid-principles 스킬 호출
-4. **중복 제거** - 공통 패턴 추출
-5. **통합 & 테스트** - 최종 검증
+This workflow consists of **5 phases**:
+1. **Analysis** - Understand the current state
+2. **Structural Refactoring** - Reorganize files/directories
+3. **SOLID Verification** - Invoke solid-principles skill
+4. **Deduplication** - Extract common patterns
+5. **Integration & Testing** - Final verification
 
-**중요**: 각 단계는 순차적으로 진행하며, 사용자 승인 없이 다음 단계로 넘어가지 않습니다.
+**Important**: Each phase proceeds sequentially, and no phase is advanced without user approval.
 
 ---
 
-## Phase 1: 분석 (Analysis)
+## Phase 1: Analysis
 
-### 목표
-현재 프로젝트의 상태를 완전히 이해하고 문제점을 식별합니다.
+### Goal
+Fully understand the current state of the project and identify problems.
 
-### Step 1.1: 프로젝트 구조 분석
+### Step 1.1: Analyze Project Structure
 
-**사용 도구**: Glob, Bash (ls, find 등)
+**Tools**: Glob, Bash (ls, find, etc.)
 
 ```bash
-# 모든 Python 파일 찾기
+# Find all Python files
 find . -name "*.py" -type f
 
-# 파일 크기 확인
+# Check file sizes
 find . -name "*.py" -exec wc -l {} \; | sort -rn
 
-# 디렉토리 구조 확인
+# Check directory structure
 tree -L 3
 ```
 
-**체크리스트**:
-- [ ] 모든 Python 파일의 위치 파악
-- [ ] 각 파일의 줄 수 확인
-- [ ] 중복된 파일명 찾기
-- [ ] `__init__.py` 파일 존재 여부
-- [ ] `requirements.txt`, `setup.py` 존재 여부
-- [ ] 테스트 파일 위치 파악
+**Checklist**:
+- [ ] Identify location of all Python files
+- [ ] Check line count of each file
+- [ ] Find duplicate file names
+- [ ] Check for `__init__.py` files
+- [ ] Verify `requirements.txt`, `setup.py` exist
+- [ ] Locate test files
 
-**출력 예시**:
+**Example output**:
 ```
-프로젝트 구조 분석 결과:
+Project structure analysis results:
 
-파일 개수: 45개
-총 줄 수: 12,345줄
+File count: 45
+Total lines: 12,345
 
-디렉토리 구조:
-├── analysis.py (1,200줄) 🔴
-├── utils.py (800줄) 🔴
-├── visualizer.py (650줄) 🟡
+Directory structure:
+├── analysis.py (1,200 lines) 🔴
+├── utils.py (800 lines) 🔴
+├── visualizer.py (650 lines) 🟡
 ├── pipeline/
-│   ├── loader.py (400줄)
-│   └── processor.py (500줄)
-└── tests/ (흩어져 있음)
+│   ├── loader.py (400 lines)
+│   └── processor.py (500 lines)
+└── tests/ (scattered)
 
-문제점:
-🔴 2개 파일이 800줄 초과
-🟡 1개 파일이 500줄 초과
-❌ __init__.py 파일 없음
-❌ requirements.txt 없음
+Issues:
+🔴 2 files exceed 800 lines
+🟡 1 file exceeds 500 lines
+❌ No __init__.py files
+❌ No requirements.txt
 ```
 
-### Step 1.2: 코드 품질 분석
+### Step 1.2: Analyze Code Quality
 
-**사용 도구**: Read, Grep
+**Tools**: Read, Grep
 
-#### 파일 크기 분석
+#### File Size Analysis
 
 ```python
-# 분석 스크립트 예시
+# Example analysis script
 def analyze_file_sizes(files):
-    """파일 크기 분석"""
-    critical = []  # > 800줄
-    moderate = []  # > 500줄
-    good = []      # < 500줄
+    """Analyze file sizes"""
+    critical = []  # > 800 lines
+    moderate = []  # > 500 lines
+    good = []      # < 500 lines
 
     for file in files:
         lines = count_lines(file)
@@ -92,137 +92,137 @@ def analyze_file_sizes(files):
     return critical, moderate, good
 ```
 
-**출력 예시**:
+**Example output**:
 ```
-파일 크기 분석:
+File size analysis:
 
-🔴 Critical (800줄 초과):
-  - analysis.py: 1,200줄
-  - utils.py: 800줄
+🔴 Critical (over 800 lines):
+  - analysis.py: 1,200 lines
+  - utils.py: 800 lines
 
-🟡 Moderate (500줄 초과):
-  - visualizer.py: 650줄
-  - pipeline/processor.py: 550줄
+🟡 Moderate (over 500 lines):
+  - visualizer.py: 650 lines
+  - pipeline/processor.py: 550 lines
 
-🟢 Good (500줄 이하):
-  - 41개 파일
+🟢 Good (500 lines or less):
+  - 41 files
 ```
 
-#### 클래스 크기 분석
+#### Class Size Analysis
 
 ```python
 def analyze_class_sizes(files):
-    """클래스 크기 분석"""
+    """Analyze class sizes"""
     for file in files:
         classes = extract_classes(file)
         for cls in classes:
             lines = count_class_lines(cls)
             if lines > 450:
-                print(f"🔴 {file}:{cls.name} = {lines}줄 (분할 권장)")
+                print(f"🔴 {file}:{cls.name} = {lines} lines (splitting recommended)")
             elif lines > 300:
-                print(f"🟡 {file}:{cls.name} = {lines}줄 (분할 검토)")
+                print(f"🟡 {file}:{cls.name} = {lines} lines (consider splitting)")
 ```
 
-**출력 예시**:
+**Example output**:
 ```
-클래스 크기 분석:
+Class size analysis:
 
-🔴 Critical (450줄 초과):
-  - analysis.py:DataAnalyzer = 600줄
-  - utils.py:DataProcessor = 500줄
+🔴 Critical (over 450 lines):
+  - analysis.py:DataAnalyzer = 600 lines
+  - utils.py:DataProcessor = 500 lines
 
-🟡 Moderate (300줄 초과):
-  - visualizer.py:Plotter = 350줄
+🟡 Moderate (over 300 lines):
+  - visualizer.py:Plotter = 350 lines
 ```
 
-#### SOLID 위반 사전 검사
+#### Preliminary SOLID Check
 
-**주의**: 이것은 개요만 확인합니다. 상세 검증은 Phase 3에서 solid-principles 스킬이 수행합니다.
+**Note**: This only checks an overview. Detailed verification is performed by the solid-principles skill in Phase 3.
 
 ```python
-# 간단한 패턴 검사
+# Simple pattern check
 patterns = {
-    'god_class': r'class \w+Manager:',        # Manager 클래스
-    'direct_import': r'from \w+ import \w+Database',  # 구체 클래스 import
-    'isinstance': r'isinstance\(',            # 타입 체크
+    'god_class': r'class \w+Manager:',        # Manager class
+    'direct_import': r'from \w+ import \w+Database',  # concrete class import
+    'isinstance': r'isinstance\(',            # type check
 }
 ```
 
-**출력 예시**:
+**Example output**:
 ```
-SOLID 위반 가능성 (개요):
+Potential SOLID violations (overview):
 
-⚠️ God 클래스 패턴:
+⚠️ God class pattern:
   - utils.py: class DataManager
   - api.py: class ApplicationManager
 
-⚠️ 구체 클래스 직접 사용:
+⚠️ Direct use of concrete classes:
   - service.py: from db import MySQLDatabase
 
-⚠️ isinstance 타입 체크:
-  - processor.py: 15개 발견
+⚠️ isinstance type checks:
+  - processor.py: 15 found
 
-Note: 상세 검증은 Phase 3에서 solid-principles 스킬이 수행합니다.
+Note: Detailed verification performed by solid-principles skill in Phase 3.
 ```
 
-#### 코드 중복 분석
+#### Code Duplication Analysis
 
 ```python
 def find_duplicate_code(files):
-    """중복 코드 패턴 찾기"""
-    # 유사한 함수명 찾기
-    # 반복되는 로직 패턴 찾기
+    """Find duplicate code patterns"""
+    # Find similar function names
+    # Find repeated logic patterns
     pass
 ```
 
-**출력 예시**:
+**Example output**:
 ```
-코드 중복 분석:
+Code duplication analysis:
 
-🔴 중복 패턴 발견:
-  - load_data() 함수가 3개 파일에 반복
-  - validate_input() 로직이 5개 파일에 유사하게 반복
-  - JSON 파싱 코드가 여러 곳에 반복
+🔴 Duplicate patterns found:
+  - load_data() function repeated in 3 files
+  - validate_input() logic repeated similarly in 5 files
+  - JSON parsing code repeated in multiple places
 ```
 
-### Step 1.3: 개선 계획 생성
+### Step 1.3: Generate Improvement Plan
 
-모든 분석 결과를 종합하여 **마크다운 리포트** 생성
+Synthesize all analysis results to generate a **markdown report**
 
 ```markdown
-# 프로젝트 리팩토링 계획
+# Project Refactoring Plan
 
-## 현재 상태 요약
+## Current State Summary
 
-- 총 파일: 45개
-- 총 줄 수: 12,345줄
-- Critical 이슈: 5개
-- Moderate 이슈: 8개
+- Total files: 45
+- Total lines: 12,345
+- Critical issues: 5
+- Moderate issues: 8
 
-## 발견된 문제점
+## Issues Found
 
 ### 🔴 Critical Issues
 
-1. **파일 크기 초과** (2개)
-   - analysis.py: 1,200줄 → 3개 파일로 분할 필요
-   - utils.py: 800줄 → 2개 파일로 분할 필요
+1. **File size exceeded** (2 files)
+   - analysis.py: 1,200 lines → needs splitting into 3 files
+   - utils.py: 800 lines → needs splitting into 2 files
 
-2. **God 클래스** (2개)
-   - DataAnalyzer: 600줄 → 여러 클래스로 분할 필요
-   - DataProcessor: 500줄 → 여러 클래스로 분할 필요
+2. **God classes** (2 classes)
+   - DataAnalyzer: 600 lines → needs splitting into multiple classes
+   - DataProcessor: 500 lines → needs splitting into multiple classes
 
-3. **프로젝트 구조 부재**
-   - __init__.py 파일 없음
-   - src/ 디렉토리 없음
-   - tests/ 구조화 안됨
+3. **No project structure**
+   - No __init__.py files
+   - No src/ directory
+   - tests/ not organized
 
 ### 🟡 Moderate Issues
 
-1. **파일 크기 주의** (2개)
-2. **클래스 크기 주의** (3개)
-3. **코드 중복** (다수)
+1. **File size warning** (2 files)
+2. **Class size warning** (3 classes)
+3. **Code duplication** (multiple)
 
-## 제안 디렉토리 구조
+## Proposed Directory Structure
 
 ```
 src/
@@ -241,85 +241,85 @@ src/
     └── plotter.py             (from visualizer.py)
 ```
 
-## 리팩토링 단계
+## Refactoring Phases
 
-### Phase 2: 구조 리팩토링
-- 디렉토리 구조 생성
-- 파일 분할 및 이동
-- import 경로 업데이트
+### Phase 2: Structural Refactoring
+- Create directory structure
+- Split and move files
+- Update import paths
 
-### Phase 3: SOLID 검증
-- solid-principles 스킬 호출
-- SOLID 원칙 상세 검증
-- 리팩토링 패턴 적용
+### Phase 3: SOLID Verification
+- Invoke solid-principles skill
+- Detailed SOLID verification
+- Apply refactoring patterns
 
-### Phase 4: 중복 제거
-- 공통 유틸리티 추출
-- 기본 클래스 생성
+### Phase 4: Deduplication
+- Extract common utilities
+- Create base classes
 
-### Phase 5: 통합 & 테스트
-- CLI 진입점 생성
-- import 검증
-- 문서 업데이트
+### Phase 5: Integration & Testing
+- Create CLI entry point
+- Validate imports
+- Update documentation
 
-## 추정 작업량
+## Estimated Effort
 
-- Phase 2: 중간 (파일 분할 및 이동)
-- Phase 3: 중간 (SOLID 리팩토링)
-- Phase 4: 낮음 (중복 제거)
-- Phase 5: 낮음 (통합)
+- Phase 2: Medium (file splitting and moving)
+- Phase 3: Medium (SOLID refactoring)
+- Phase 4: Low (deduplication)
+- Phase 5: Low (integration)
 
-## 승인 요청
+## Approval Request
 
-위 계획을 진행해도 될까요?
+Shall we proceed with the above plan?
 ```
 
-**사용자 승인 대기** → 승인 후 Phase 2로 진행
+**Wait for user approval** → proceed to Phase 2 after approval
 
 ---
 
-## Phase 2: 구조 리팩토링 (Structure Refactoring)
+## Phase 2: Structural Refactoring
 
-### 목표
-파일과 디렉토리를 논리적으로 재구성하고 크기 제한을 준수합니다.
+### Goal
+Logically reorganize files and directories while respecting size limits.
 
-### Step 2.1: 디렉토리 구조 생성
+### Step 2.1: Create Directory Structure
 
 ```bash
-# 새 디렉토리 구조 생성
+# Create new directory structure
 mkdir -p src/{analysis,processing,visualization,utils}
 mkdir -p src/{analysis,processing,visualization,utils}/__init__.py
 mkdir -p tests/{unit,integration}
 ```
 
-### Step 2.2: 파일 분할
+### Step 2.2: Split Files
 
-#### 예시: analysis.py (1,200줄) → 3개 파일로 분할
+#### Example: analysis.py (1,200 lines) → split into 3 files
 
 **Before**:
 ```python
-# analysis.py (1,200줄)
-class StructureAnalyzer:  # 400줄
+# analysis.py (1,200 lines)
+class StructureAnalyzer:  # 400 lines
     ...
 
-class NoiseAnalyzer:      # 400줄
+class NoiseAnalyzer:      # 400 lines
     ...
 
-class ComparisonAnalyzer: # 400줄
+class ComparisonAnalyzer: # 400 lines
     ...
 ```
 
 **After**:
 ```python
-# src/analysis/structure_analyzer.py (400줄)
+# src/analysis/structure_analyzer.py (400 lines)
 class StructureAnalyzer:
     ...
 
-# src/analysis/noise_analyzer.py (400줄)
+# src/analysis/noise_analyzer.py (400 lines)
 class NoiseAnalyzer:
     ...
 
-# src/analysis/comparison_analyzer.py (400줄)
+# src/analysis/comparison_analyzer.py (400 lines)
 class ComparisonAnalyzer:
     ...
 
@@ -331,7 +331,7 @@ from .comparison_analyzer import ComparisonAnalyzer
 __all__ = ['StructureAnalyzer', 'NoiseAnalyzer', 'ComparisonAnalyzer']
 ```
 
-### Step 2.3: Import 경로 업데이트
+### Step 2.3: Update Import Paths
 
 ```python
 # Before
@@ -341,57 +341,57 @@ from analysis import StructureAnalyzer
 from src.analysis import StructureAnalyzer
 ```
 
-**체크리스트**:
-- [ ] 모든 import 문 업데이트
-- [ ] 순환 의존성 확인
-- [ ] 각 파일이 독립적으로 import 가능한지 확인
+**Checklist**:
+- [ ] All import statements updated
+- [ ] Check for circular dependencies
+- [ ] Verify each file can be imported independently
 
-### Step 2.4: 파일 크기 최적화
+### Step 2.4: Optimize File Sizes
 
-**800줄 초과 파일 처리**:
+**Handling files over 800 lines**:
 
 ```python
-# 분할 전: data_processor.py (1,000줄)
+# Before: data_processor.py (1,000 lines)
 
-# 분할 후:
+# After:
 # src/processing/
-# ├── loader.py       (250줄) - 데이터 로딩
-# ├── validator.py    (250줄) - 데이터 검증
-# ├── transformer.py  (250줄) - 데이터 변환
-# └── exporter.py     (250줄) - 데이터 내보내기
+# ├── loader.py       (250 lines) - data loading
+# ├── validator.py    (250 lines) - data validation
+# ├── transformer.py  (250 lines) - data transformation
+# └── exporter.py     (250 lines) - data export
 ```
 
-**450줄 초과 클래스 처리**:
+**Handling classes over 450 lines**:
 
 ```python
-# 분할 전: class DataProcessor (600줄)
+# Before: class DataProcessor (600 lines)
 
-# 분할 후:
-class DataLoader:      # 200줄
-    """데이터 로딩 담당"""
+# After:
+class DataLoader:      # 200 lines
+    """Handles data loading"""
     ...
 
-class DataValidator:   # 200줄
-    """데이터 검증 담당"""
+class DataValidator:   # 200 lines
+    """Handles data validation"""
     ...
 
-class DataTransformer: # 200줄
-    """데이터 변환 담당"""
+class DataTransformer: # 200 lines
+    """Handles data transformation"""
     ...
 ```
 
-### Step 2.5: 패키지 파일 생성
+### Step 2.5: Create Package Files
 
-#### requirements.txt 생성
+#### Generate requirements.txt
 
 ```python
 def generate_requirements(src_dir):
-    """import 문에서 requirements.txt 생성"""
+    """Generate requirements.txt from import statements"""
     imports = set()
     for file in find_python_files(src_dir):
         imports.update(extract_imports(file))
 
-    # 표준 라이브러리 제외
+    # Exclude standard library
     external = filter_external_packages(imports)
 
     with open('requirements.txt', 'w') as f:
@@ -399,7 +399,7 @@ def generate_requirements(src_dir):
             f.write(f"{package}\n")
 ```
 
-#### setup.py 생성
+#### Generate setup.py
 
 ```python
 from setuptools import setup, find_packages
@@ -409,12 +409,12 @@ setup(
     version='0.1.0',
     packages=find_packages(),
     install_requires=[
-        # requirements.txt와 동기화
+        # sync with requirements.txt
     ],
 )
 ```
 
-#### README.md 업데이트
+#### Update README.md
 
 ```markdown
 # Project Name
@@ -423,9 +423,9 @@ setup(
 
 ```
 src/
-├── analysis/      # 데이터 분석 모듈
-├── processing/    # 데이터 처리 모듈
-└── visualization/ # 시각화 모듈
+├── analysis/      # data analysis modules
+├── processing/    # data processing modules
+└── visualization/ # visualization modules
 ```
 
 ## Installation
@@ -443,61 +443,61 @@ from src.analysis import StructureAnalyzer
 
 ---
 
-## Phase 3: SOLID 원칙 검증 및 적용
+## Phase 3: SOLID Principle Verification and Application
 
-### 목표
-solid-principles 스킬을 호출하여 코드 품질을 검증하고 개선합니다.
+### Goal
+Invoke the solid-principles skill to verify and improve code quality.
 
-### 사용자 알림
+### User Notification
 
 ```
-이제 **solid-principles 스킬**을 사용하여 코드 품질을 검증하고 개선하겠습니다.
+Now using the **solid-principles skill** to verify and improve code quality.
 
-solid-principles 스킬이 다음을 수행합니다:
-✅ SOLID 위반 자동 감지
-✅ 리팩토링 패턴 제안
-✅ Protocol/Interface 정의
-✅ 의존성 주입 적용
-✅ 계층화된 구조 제안
+solid-principles skill will:
+✅ Automatically detect SOLID violations
+✅ Suggest refactoring patterns
+✅ Define Protocol/Interface
+✅ Apply dependency injection
+✅ Suggest layered structure
 ```
 
-### solid-principles 스킬 호출
+### Invoke solid-principles skill
 
-**Note**: 이 단계는 solid-principles 스킬이 담당합니다.
-code-excellence 스킬은 결과를 받아서 다음 단계로 진행합니다.
+**Note**: This phase is handled by the solid-principles skill.
+The code-excellence skill receives results and proceeds to the next phase.
 
-**검증 항목**:
-1. 단일 책임 원칙 (SRP)
-2. 개방-폐쇄 원칙 (OCP)
-3. 리스코프 치환 원칙 (LSP)
-4. 인터페이스 분리 원칙 (ISP)
-5. 의존성 역전 원칙 (DIP)
+**Verification items**:
+1. Single Responsibility Principle (SRP)
+2. Open/Closed Principle (OCP)
+3. Liskov Substitution Principle (LSP)
+4. Interface Segregation Principle (ISP)
+5. Dependency Inversion Principle (DIP)
 
-**예상 출력**:
+**Expected output**:
 ```
-SOLID 검증 결과:
+SOLID verification results:
 
-✅ 단일 책임 원칙: 대부분 준수
-⚠️ 개방-폐쇄 원칙: 3개 위반 발견
-⚠️ 의존성 역전 원칙: 5개 위반 발견
+✅ Single Responsibility Principle: mostly compliant
+⚠️ Open/Closed Principle: 3 violations found
+⚠️ Dependency Inversion Principle: 5 violations found
 
-권장 리팩토링:
-1. UserService에 Protocol 정의 필요
-2. DatabaseConnection을 주입하도록 변경
-3. Factory 패턴 도입 권장
+Recommended refactoring:
+1. Protocol definition needed for UserService
+2. Change DatabaseConnection to be injected
+3. Consider introducing Factory pattern
 ```
 
 ---
 
-## Phase 4: 코드 중복 제거 (Deduplication)
+## Phase 4: Deduplication
 
-### 목표
-반복되는 코드를 찾아서 공통 패턴으로 추출합니다.
+### Goal
+Find repeated code and extract it into common patterns.
 
-### Step 4.1: 중복 코드 식별
+### Step 4.1: Identify Duplicate Code
 
 ```python
-# 중복 패턴 예시
+# Example duplicate patterns
 
 # File 1: loader_a.py
 def load_data(path):
@@ -518,25 +518,25 @@ def read_json(file_path):
     return result
 ```
 
-### Step 4.2: 공통 유틸리티 추출
+### Step 4.2: Extract Common Utilities
 
 ```python
 # src/utils/file_io.py
 def load_json(path: str) -> dict:
-    """JSON 파일 로드 (공통 유틸리티)"""
+    """Load JSON file (common utility)"""
     with open(path, 'r') as f:
         return json.load(f)
 
-# 다른 파일들에서 사용
+# Used from other files
 from src.utils.file_io import load_json
 
 data = load_json('data.json')
 ```
 
-### Step 4.3: 기본 클래스 생성
+### Step 4.3: Create Base Classes
 
 ```python
-# 중복: 여러 Analyzer 클래스가 비슷한 구조
+# Duplication: multiple Analyzer classes with similar structure
 
 # Before
 class StructureAnalyzer:
@@ -545,7 +545,7 @@ class StructureAnalyzer:
         self.results = {}
 
     def analyze(self):
-        # 분석 로직
+        # analysis logic
         pass
 
     def get_results(self):
@@ -557,22 +557,22 @@ class NoiseAnalyzer:
         self.results = {}
 
     def analyze(self):
-        # 분석 로직
+        # analysis logic
         pass
 
     def get_results(self):
         return self.results
 
-# After: 기본 클래스 추출
+# After: extract base class
 class BaseAnalyzer:
-    """모든 Analyzer의 기본 클래스"""
+    """Base class for all Analyzers"""
 
     def __init__(self, data):
         self.data = data
         self.results = {}
 
     def analyze(self):
-        """서브클래스에서 구현"""
+        """Implemented by subclass"""
         raise NotImplementedError
 
     def get_results(self):
@@ -580,53 +580,53 @@ class BaseAnalyzer:
 
 class StructureAnalyzer(BaseAnalyzer):
     def analyze(self):
-        # 구조 분석 로직만
+        # structure analysis logic only
         pass
 
 class NoiseAnalyzer(BaseAnalyzer):
     def analyze(self):
-        # 노이즈 분석 로직만
+        # noise analysis logic only
         pass
 ```
 
-### Step 4.4: 템플릿 메서드 패턴
+### Step 4.4: Template Method Pattern
 
 ```python
 class DataProcessor:
-    """템플릿 메서드 패턴"""
+    """Template method pattern"""
 
     def process(self, data):
-        """공통 처리 흐름"""
+        """Common processing flow"""
         loaded = self.load(data)
         validated = self.validate(loaded)
         transformed = self.transform(validated)
         return self.export(transformed)
 
     def load(self, data):
-        """서브클래스에서 구현"""
+        """Implemented by subclass"""
         raise NotImplementedError
 
     def validate(self, data):
-        """서브클래스에서 구현"""
+        """Implemented by subclass"""
         raise NotImplementedError
 
     def transform(self, data):
-        """서브클래스에서 구현"""
+        """Implemented by subclass"""
         raise NotImplementedError
 
     def export(self, data):
-        """서브클래스에서 구현"""
+        """Implemented by subclass"""
         raise NotImplementedError
 ```
 
 ---
 
-## Phase 5: 통합 & 테스트 (Integration & Testing)
+## Phase 5: Integration & Testing
 
-### 목표
-모든 변경사항을 통합하고 정상 작동을 검증합니다.
+### Goal
+Integrate all changes and verify correct operation.
 
-### Step 5.1: CLI 진입점 생성
+### Step 5.1: Create CLI Entry Point
 
 ```python
 # cli.py
@@ -661,19 +661,19 @@ if __name__ == '__main__':
     main()
 ```
 
-### Step 5.2: Import 검증
+### Step 5.2: Validate Imports
 
 ```python
 # test_imports.py
 def test_all_imports():
-    """모든 import가 작동하는지 테스트"""
+    """Test that all imports work"""
 
-    # 주요 모듈 import
+    # Import main modules
     from src.analysis import StructureAnalyzer
     from src.processing import DataLoader
     from src.visualization import Plotter
 
-    # 순환 의존성 체크
+    # Check circular dependencies
     import sys
     import importlib
 
@@ -692,17 +692,17 @@ def test_all_imports():
             print(f"❌ {module}: {e}")
 ```
 
-### Step 5.3: 기능 테스트
+### Step 5.3: Functional Testing
 
 ```bash
-# 기본 기능이 작동하는지 테스트
+# Test that basic functionality works
 python cli.py analyze --input data.csv
 python -m pytest tests/
 ```
 
-### Step 5.4: 문서 업데이트
+### Step 5.4: Update Documentation
 
-#### 아키텍처 문서
+#### Architecture Document
 
 ```markdown
 # Architecture.md
@@ -711,15 +711,15 @@ python -m pytest tests/
 
 ```
 src/
-├── analysis/      # 데이터 분석 모듈
-│   ├── structure_analyzer.py  # 구조 분석
-│   ├── noise_analyzer.py      # 노이즈 분석
-│   └── comparison_analyzer.py # 비교 분석
-├── processing/    # 데이터 처리 모듈
-│   ├── loader.py      # 데이터 로딩
-│   └── transformer.py # 데이터 변환
-└── visualization/ # 시각화 모듈
-    └── plotter.py     # 플로팅
+├── analysis/      # data analysis modules
+│   ├── structure_analyzer.py  # structure analysis
+│   ├── noise_analyzer.py      # noise analysis
+│   └── comparison_analyzer.py # comparison analysis
+├── processing/    # data processing modules
+│   ├── loader.py      # data loading
+│   └── transformer.py # data transformation
+└── visualization/ # visualization modules
+    └── plotter.py     # plotting
 ```
 
 ## Design Patterns Used
@@ -735,19 +735,19 @@ All modules follow SOLID principles:
 - Dependency Inversion: Depends on abstractions (Protocols)
 ```
 
-#### Docstring 업데이트
+#### Update Docstrings
 
 ```python
 class StructureAnalyzer:
     """
-    구조 분석을 수행하는 클래스.
+    Class for performing structural analysis.
 
-    이 클래스는 데이터의 구조적 패턴을 분석하여
-    통계 정보와 인사이트를 제공합니다.
+    This class analyzes structural patterns in data,
+    providing statistical information and insights.
 
     Attributes:
-        data: 분석할 데이터
-        results: 분석 결과
+        data: Data to analyze
+        results: Analysis results
 
     Example:
         >>> analyzer = StructureAnalyzer(data)
@@ -758,73 +758,73 @@ class StructureAnalyzer:
 
 ---
 
-## Checklist: 전체 리팩토링 완료 확인
+## Checklist: Verify Entire Refactoring Complete
 
-### Phase 1: 분석
-- [ ] 프로젝트 구조 파악 완료
-- [ ] 파일/클래스 크기 분석 완료
-- [ ] SOLID 위반 사전 검사 완료
-- [ ] 코드 중복 분석 완료
-- [ ] 개선 계획 생성 및 사용자 승인
+### Phase 1: Analysis
+- [ ] Project structure mapped
+- [ ] File/class size analysis complete
+- [ ] Preliminary SOLID check complete
+- [ ] Code duplication analysis complete
+- [ ] Improvement plan generated and user approved
 
-### Phase 2: 구조 리팩토링
-- [ ] 디렉토리 구조 생성 완료
-- [ ] 800줄 초과 파일 분할 완료
-- [ ] 450줄 초과 클래스 분할 완료
-- [ ] 모든 import 경로 업데이트 완료
-- [ ] `__init__.py` 파일 생성 완료
-- [ ] requirements.txt 생성 완료
-- [ ] setup.py 생성 완료
+### Phase 2: Structural Refactoring
+- [ ] Directory structure created
+- [ ] Files over 800 lines split
+- [ ] Classes over 450 lines split
+- [ ] All import paths updated
+- [ ] `__init__.py` files created
+- [ ] requirements.txt generated
+- [ ] setup.py generated
 
-### Phase 3: SOLID 검증
-- [ ] solid-principles 스킬 호출 완료
-- [ ] SOLID 위반 수정 완료
-- [ ] Protocol/Interface 정의 완료
-- [ ] 의존성 주입 적용 완료
+### Phase 3: SOLID Verification
+- [ ] solid-principles skill invoked
+- [ ] SOLID violations fixed
+- [ ] Protocol/Interface defined
+- [ ] Dependency injection applied
 
-### Phase 4: 중복 제거
-- [ ] 중복 코드 식별 완료
-- [ ] 공통 유틸리티 추출 완료
-- [ ] 기본 클래스 생성 완료
+### Phase 4: Deduplication
+- [ ] Duplicate code identified
+- [ ] Common utilities extracted
+- [ ] Base classes created
 
-### Phase 5: 통합 & 테스트
-- [ ] CLI 진입점 생성 완료
-- [ ] 모든 import 테스트 통과
-- [ ] 순환 의존성 없음
-- [ ] 기능 테스트 통과
-- [ ] 문서 업데이트 완료
+### Phase 5: Integration & Testing
+- [ ] CLI entry point created
+- [ ] All import tests pass
+- [ ] No circular dependencies
+- [ ] Functional tests pass
+- [ ] Documentation updated
 
-### 최종 검증
-- [ ] 모든 파일 < 800줄
-- [ ] 모든 클래스 < 450줄
-- [ ] SOLID 원칙 준수
-- [ ] 중복 코드 제거
-- [ ] 테스트 통과
-- [ ] 문서 완비
+### Final Verification
+- [ ] All files < 800 lines
+- [ ] All classes < 450 lines
+- [ ] SOLID principles followed
+- [ ] Duplicate code removed
+- [ ] Tests pass
+- [ ] Documentation complete
 
 ---
 
-## Common Pitfalls (주의사항)
+## Common Pitfalls
 
-### 1. Import 경로 놓치기
+### 1. Missing import path updates
 ```python
-# ❌ 업데이트 안 된 import
+# ❌ import not updated
 from analysis import StructureAnalyzer
 
-# ✅ 업데이트된 import
+# ✅ updated import
 from src.analysis import StructureAnalyzer
 ```
 
-### 2. 순환 의존성
+### 2. Circular dependencies
 ```python
-# ❌ 순환 의존성
+# ❌ circular dependency
 # a.py
 from b import ClassB
 
 # b.py
 from a import ClassA
 
-# ✅ 해결: 공통 인터페이스 사용
+# ✅ solution: use common interface
 # protocols.py
 class InterfaceA(Protocol): ...
 
@@ -835,23 +835,23 @@ from protocols import InterfaceA
 from protocols import InterfaceA
 ```
 
-### 3. __init__.py 누락
+### 3. Missing __init__.py
 ```python
-# ✅ 모든 패키지에 __init__.py 필요
+# ✅ __init__.py required in all packages
 src/
-├── __init__.py          # 필수!
+├── __init__.py          # required!
 ├── analysis/
-│   └── __init__.py      # 필수!
+│   └── __init__.py      # required!
 └── processing/
-    └── __init__.py      # 필수!
+    └── __init__.py      # required!
 ```
 
-### 4. 기존 기능 손상
+### 4. Breaking existing functionality
 ```python
-# ⚠️ 리팩토링 전 테스트 작성
+# ⚠️ Write tests before refactoring
 def test_existing_functionality():
-    """기존 기능이 유지되는지 확인"""
-    # 리팩토링 전후 동일한 결과가 나와야 함
+    """Verify existing functionality is preserved"""
+    # Before and after refactoring should produce identical results
     pass
 ```
 
@@ -859,31 +859,31 @@ def test_existing_functionality():
 
 ## Success Criteria
 
-리팩토링이 성공적으로 완료되었는지 확인:
+Verify successful completion of refactoring:
 
-✅ **구조**
-- 논리적 디렉토리 구조
-- 모든 패키지에 `__init__.py`
-- 명확한 모듈 분리
+✅ **Structure**
+- Logical directory structure
+- All packages have `__init__.py`
+- Clear module separation
 
-✅ **크기**
-- 모든 파일 < 800줄
-- 모든 클래스 < 450줄
-- 읽을 때 25000 토큰 미만
+✅ **Size**
+- All files < 800 lines
+- All classes < 450 lines
+- Under 25000 tokens when read
 
-✅ **품질**
-- SOLID 원칙 준수
-- 중복 코드 제거
-- Protocol/Interface 정의됨
+✅ **Quality**
+- SOLID principles followed
+- Duplicate code removed
+- Protocol/Interface defined
 
-✅ **기능**
-- 모든 import 작동
-- 순환 의존성 없음
-- 기존 기능 유지
+✅ **Functionality**
+- All imports work
+- No circular dependencies
+- Existing functionality preserved
 
-✅ **문서**
-- README 업데이트
-- Architecture 문서
-- Docstring 완비
+✅ **Documentation**
+- README updated
+- Architecture document
+- Docstrings complete
 
-리팩토링 완료! 🎉
+Refactoring complete!

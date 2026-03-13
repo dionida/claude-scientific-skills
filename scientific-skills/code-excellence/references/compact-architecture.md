@@ -1,175 +1,175 @@
-# Compact Architecture - 실용적 아키텍처 가이드
+# Compact Architecture - Practical Architecture Guide
 
-새 코드 작성 시 실용적이고 유지보수 가능한 아키텍처를 위한 상세 가이드입니다.
+Detailed guide for practical, maintainable architecture when writing new code.
 
 ## Core Philosophy
 
-**실용성 우선**: 완벽한 설계보다 간단하고 동작하는 솔루션
-**점진적 개선**: 필요할 때 복잡도를 추가
-**명확성 우선**: 영리한 코드보다 이해하기 쉬운 코드
+**Practicality first**: simple, working solutions over perfect design
+**Incremental improvement**: add complexity only when needed
+**Clarity first**: understandable code over clever code
 
 ## File Size Guidelines
 
-### 권장 크기
+### Recommended sizes
 
 ```python
-# Python files: 목표 500줄, 최대 800줄
-# 예시: 적절한 크기의 파일
+# Python files: target 500 lines, max 800 lines
+# Example: appropriately sized file
 
-# data_processor.py (약 450줄)
+# data_processor.py (~450 lines)
 """
 Data processing module with multiple related functions.
 Each function is focused and clear.
 """
 
-class DataLoader:           # 150줄
-    """데이터 로딩 담당"""
+class DataLoader:           # 150 lines
+    """Handles data loading"""
     pass
 
-class DataValidator:        # 150줄
-    """데이터 검증 담당"""
+class DataValidator:        # 150 lines
+    """Handles data validation"""
     pass
 
-class DataTransformer:      # 150줄
-    """데이터 변환 담당"""
+class DataTransformer:      # 150 lines
+    """Handles data transformation"""
     pass
 
-# 총 450줄: 3개의 관련된 클래스, 하나의 관심사 (데이터 처리)
+# Total 450 lines: 3 related classes, one concern (data processing)
 ```
 
-### 분할 신호
+### Split signals
 
-**다음의 경우 파일 분할 고려:**
-- 파일이 800줄 초과
-- 5개 이상의 클래스
-- 20개 이상의 함수
-- 3개 이상의 서로 다른 관심사
+**Consider splitting when:**
+- File exceeds 800 lines
+- 5 or more classes
+- 20 or more functions
+- 3 or more different concerns
 
 ```python
-# ❌ BAD: 너무 많은 관심사가 섞임
-# application.py (1200줄)
+# ❌ BAD: too many concerns mixed
+# application.py (1200 lines)
 
-class UserAuthentication: ...  # 인증
-class DatabaseConnection: ...  # 데이터베이스
-class EmailService: ...        # 이메일
-class ReportGenerator: ...     # 리포트
-class PaymentProcessor: ...    # 결제
-# 너무 많은 관련 없는 것들!
+class UserAuthentication: ...  # authentication
+class DatabaseConnection: ...  # database
+class EmailService: ...        # email
+class ReportGenerator: ...     # reporting
+class PaymentProcessor: ...    # payments
+# too many unrelated things!
 
-# ✅ GOOD: 관심사별로 분할
-# auth/authentication.py (300줄)
+# ✅ GOOD: split by concern
+# auth/authentication.py (300 lines)
 class UserAuthentication: ...
 
-# db/connection.py (250줄)
+# db/connection.py (250 lines)
 class DatabaseConnection: ...
 
-# notifications/email.py (200줄)
+# notifications/email.py (200 lines)
 class EmailService: ...
 
-# reports/generator.py (400줄)
+# reports/generator.py (400 lines)
 class ReportGenerator: ...
 
-# payments/processor.py (350줄)
+# payments/processor.py (350 lines)
 class PaymentProcessor: ...
 ```
 
 ## Class Size Guidelines
 
-### 권장 크기
+### Recommended sizes
 
-**일반 클래스**: 목표 225줄, 최대 450줄
-**데이터 클래스**: 최대 150줄
-**복잡한 로직 클래스**: 목표 300줄, 최대 600줄
+**General classes**: target 225 lines, max 450 lines
+**Data classes**: max 150 lines
+**Complex logic classes**: target 300 lines, max 600 lines
 
-### 좋은 예시
+### Good example
 
 ```python
-# ✅ GOOD: 적절한 크기의 클래스 (약 200줄)
+# ✅ GOOD: appropriately sized class (~200 lines)
 class ImageProcessor:
-    """이미지 처리 클래스 - 단일 책임"""
+    """Image processing class - single responsibility"""
 
     def __init__(self, config: Config):
         self.config = config
         self.filters = {}
 
     def load_image(self, path: str) -> Image:
-        """이미지 로드 (10줄)"""
+        """Load image (10 lines)"""
         ...
 
     def resize(self, image: Image, width: int, height: int) -> Image:
-        """크기 조정 (15줄)"""
+        """Resize (15 lines)"""
         ...
 
     def crop(self, image: Image, box: tuple) -> Image:
-        """이미지 자르기 (12줄)"""
+        """Crop image (12 lines)"""
         ...
 
     def rotate(self, image: Image, angle: float) -> Image:
-        """이미지 회전 (10줄)"""
+        """Rotate image (10 lines)"""
         ...
 
     def adjust_brightness(self, image: Image, factor: float) -> Image:
-        """밝기 조정 (15줄)"""
+        """Adjust brightness (15 lines)"""
         ...
 
     def adjust_contrast(self, image: Image, factor: float) -> Image:
-        """대비 조정 (15줄)"""
+        """Adjust contrast (15 lines)"""
         ...
 
     def apply_filter(self, image: Image, filter_name: str) -> Image:
-        """필터 적용 (20줄)"""
+        """Apply filter (20 lines)"""
         ...
 
     def save_image(self, image: Image, path: str) -> None:
-        """이미지 저장 (12줄)"""
+        """Save image (12 lines)"""
         ...
 
-    # 총 약 200줄
-    # 단일 책임: 이미지 처리
-    # 응집도 높음: 모든 메서드가 이미지와 관련
-    # 이해하기 쉬움: 각 메서드가 명확
+    # Total ~200 lines
+    # Single responsibility: image processing
+    # High cohesion: all methods related to images
+    # Easy to understand: each method is clear
 ```
 
-### 나쁜 예시
+### Bad example
 
 ```python
-# ❌ BAD: God 클래스 (600줄)
+# ❌ BAD: God class (600 lines)
 class Application:
-    """너무 많은 책임"""
+    """Too many responsibilities"""
 
     def __init__(self):
         self.db = Database()
         self.auth = Auth()
         self.email = Email()
         self.cache = Cache()
-        # ... 더 많은 의존성
+        # ... more dependencies
 
-    def handle_http_request(self): ...     # 100줄
-    def manage_database(self): ...          # 80줄
-    def send_notifications(self): ...       # 70줄
-    def generate_reports(self): ...         # 90줄
-    def process_payments(self): ...         # 85줄
-    def manage_users(self): ...             # 75줄
-    def handle_webhooks(self): ...          # 100줄
+    def handle_http_request(self): ...     # 100 lines
+    def manage_database(self): ...          # 80 lines
+    def send_notifications(self): ...       # 70 lines
+    def generate_reports(self): ...         # 90 lines
+    def process_payments(self): ...         # 85 lines
+    def manage_users(self): ...             # 75 lines
+    def handle_webhooks(self): ...          # 100 lines
 
-    # 총 600줄
-    # 문제: 여러 책임, 낮은 응집도, 이해하기 어려움
+    # Total 600 lines
+    # Problems: multiple responsibilities, low cohesion, hard to understand
 ```
 
 ## Method Size Guidelines
 
-### 기본 원칙
+### Basic principle
 
-**메서드가 100줄을 넘으면**, 더 작게 나눌 수 있는지 검토하세요.
+**When a method exceeds 100 lines**, review whether it can be broken down further.
 
-### 좋은 예시
+### Good example
 
 ```python
-# ✅ GOOD: 복잡한 로직을 작은 메서드로 분할
+# ✅ GOOD: split complex logic into small methods
 class DataAnalyzer:
 
     def analyze_dataset(self, data: pd.DataFrame) -> dict:
-        """전체 분석 프로세스 (15줄)"""
+        """Full analysis process (15 lines)"""
         cleaned_data = self._clean_data(data)
         validated_data = self._validate_data(cleaned_data)
         results = self._compute_statistics(validated_data)
@@ -182,116 +182,116 @@ class DataAnalyzer:
         }
 
     def _clean_data(self, data: pd.DataFrame) -> pd.DataFrame:
-        """데이터 정제 (25줄)"""
+        """Clean data (25 lines)"""
         ...
 
     def _validate_data(self, data: pd.DataFrame) -> pd.DataFrame:
-        """데이터 검증 (30줄)"""
+        """Validate data (30 lines)"""
         ...
 
     def _compute_statistics(self, data: pd.DataFrame) -> dict:
-        """통계 계산 (40줄)"""
+        """Compute statistics (40 lines)"""
         ...
 
     def _generate_insights(self, results: dict) -> list:
-        """인사이트 생성 (35줄)"""
+        """Generate insights (35 lines)"""
         ...
 
     def _get_metadata(self, data: pd.DataFrame) -> dict:
-        """메타데이터 추출 (20줄)"""
+        """Extract metadata (20 lines)"""
         ...
 
-    # 각 메서드가 50줄 이하로 명확하고 이해하기 쉬움
+    # Each method is under 50 lines, clear and understandable
 ```
 
-### 나쁜 예시
+### Bad example
 
 ```python
-# ❌ BAD: 하나의 거대한 메서드 (250줄)
+# ❌ BAD: one giant method (250 lines)
 class DataProcessor:
 
     def process(self, data):
-        """모든 것을 한 번에 (250줄)"""
-        # 데이터 정제 (50줄)
+        """Everything at once (250 lines)"""
+        # Data cleaning (50 lines)
         for row in data:
             if row['value'] is None:
                 row['value'] = 0
-            # ... 더 많은 정제 로직
+            # ... more cleaning logic
 
-        # 데이터 검증 (50줄)
+        # Data validation (50 lines)
         errors = []
         for row in data:
             if row['value'] < 0:
                 errors.append(row)
-            # ... 더 많은 검증 로직
+            # ... more validation logic
 
-        # 통계 계산 (70줄)
+        # Statistics computation (70 lines)
         total = 0
         count = 0
         for row in data:
             total += row['value']
             count += 1
-            # ... 더 많은 계산 로직
+            # ... more computation logic
 
-        # 인사이트 생성 (50줄)
+        # Insight generation (50 lines)
         insights = []
         if total > 1000:
             insights.append("High total")
-            # ... 더 많은 인사이트 로직
+            # ... more insight logic
 
-        # 결과 포맷팅 (30줄)
+        # Result formatting (30 lines)
         result = {
             'data': data,
             'stats': {'total': total, 'count': count},
             'insights': insights
         }
-        # ... 더 많은 포맷팅 로직
+        # ... more formatting logic
 
         return result
 
-        # 문제: 너무 길고, 여러 일을 하고, 이해하기 어려움
+        # Problems: too long, does multiple things, hard to understand
 ```
 
 ## Class Design Principles
 
-### 1. 단일 책임 원칙 (Single Responsibility)
+### 1. Single Responsibility Principle
 
-**하나의 클래스는 하나의 이유로만 변경되어야 합니다.**
+**A class should have only one reason to change.**
 
 ```python
-# ✅ GOOD: 단일 책임
+# ✅ GOOD: single responsibility
 class UserRepository:
-    """사용자 데이터 영속성만 담당"""
+    """Responsible only for user data persistence"""
 
     def save(self, user: User) -> None:
-        """사용자 저장"""
+        """Save user"""
         ...
 
     def find_by_id(self, user_id: int) -> Optional[User]:
-        """ID로 사용자 찾기"""
+        """Find user by ID"""
         ...
 
     def delete(self, user_id: int) -> None:
-        """사용자 삭제"""
+        """Delete user"""
         ...
 
-# ❌ BAD: 여러 책임
+# ❌ BAD: multiple responsibilities
 class UserManager:
-    """너무 많은 책임"""
+    """Too many responsibilities"""
 
-    def save_to_database(self, user): ...      # 데이터베이스
-    def send_welcome_email(self, user): ...    # 이메일
-    def validate_user_data(self, user): ...    # 검증
-    def generate_user_report(self, user): ...  # 리포트
-    # 4가지 서로 다른 이유로 변경될 수 있음!
+    def save_to_database(self, user): ...      # database
+    def send_welcome_email(self, user): ...    # email
+    def validate_user_data(self, user): ...    # validation
+    def generate_user_report(self, user): ...  # reporting
+    # can change for 4 different reasons!
 ```
 
-### 2. 의존성 주입 (Dependency Injection)
+### 2. Dependency Injection
 
-**구체 클래스가 아닌 추상화에 의존하세요.**
+**Depend on abstractions, not concrete classes.**
 
 ```python
-# ✅ GOOD: Protocol과 의존성 주입
+# ✅ GOOD: Protocol and dependency injection
 from typing import Protocol
 
 class Database(Protocol):
@@ -300,12 +300,12 @@ class Database(Protocol):
 
 class UserService:
     def __init__(self, db: Database):
-        self.db = db  # 추상화에 의존
+        self.db = db  # depends on abstraction
 
     def create_user(self, user_data: dict) -> None:
         self.db.save(user_data)
 
-# 테스트나 다른 구현으로 쉽게 교체 가능
+# Easy to swap for testing or different implementations
 class MySQLDatabase:
     def save(self, data: dict) -> None: ...
     def load(self, id: int) -> dict: ...
@@ -314,17 +314,17 @@ class PostgreSQLDatabase:
     def save(self, data: dict) -> None: ...
     def load(self, id: int) -> dict: ...
 
-# ❌ BAD: 구체 클래스에 직접 의존
+# ❌ BAD: direct dependency on concrete class
 class UserService:
     def __init__(self):
-        self.db = MySQLDatabase()  # 구체 클래스에 직접 의존
-        # 테스트나 변경이 어려움
+        self.db = MySQLDatabase()  # direct dependency on concrete class
+        # hard to test or change
 ```
 
-### 3. 상속보다 컴포지션 (Composition over Inheritance)
+### 3. Composition over Inheritance
 
 ```python
-# ✅ GOOD: 컴포지션
+# ✅ GOOD: composition
 class Engine:
     def start(self): ...
     def stop(self): ...
@@ -334,66 +334,66 @@ class Wheels:
 
 class Car:
     def __init__(self):
-        self.engine = Engine()  # 컴포지션
-        self.wheels = Wheels()  # 컴포지션
+        self.engine = Engine()  # composition
+        self.wheels = Wheels()  # composition
 
     def drive(self):
         self.engine.start()
         self.wheels.rotate()
 
-# ❌ AVOID: 깊은 상속 계층
+# ❌ AVOID: deep inheritance hierarchy
 class Vehicle: ...
 class LandVehicle(Vehicle): ...
 class MotorizedVehicle(LandVehicle): ...
 class Car(MotorizedVehicle): ...
-# 계층이 너무 깊고 복잡함
+# too deep and complex
 ```
 
 ## Project Structure Example
 
-### 좋은 프로젝트 구조
+### Good project structure
 
 ```
 project/
 ├── src/
 │   ├── __init__.py
-│   ├── domain/              # 비즈니스 로직 (의존성 없음)
+│   ├── domain/              # business logic (no dependencies)
 │   │   ├── __init__.py
-│   │   ├── entities/        # 엔티티 클래스
-│   │   │   ├── user.py      (150줄)
-│   │   │   └── order.py     (200줄)
-│   │   └── protocols/       # 인터페이스 정의
-│   │       ├── repository.py (100줄)
-│   │       └── service.py    (80줄)
+│   │   ├── entities/        # entity classes
+│   │   │   ├── user.py      (150 lines)
+│   │   │   └── order.py     (200 lines)
+│   │   └── protocols/       # interface definitions
+│   │       ├── repository.py (100 lines)
+│   │       └── service.py    (80 lines)
 │   │
-│   ├── application/         # 유스케이스 (domain에 의존)
+│   ├── application/         # use cases (depends on domain)
 │   │   ├── __init__.py
-│   │   ├── user_service.py  (300줄)
-│   │   └── order_service.py (350줄)
+│   │   ├── user_service.py  (300 lines)
+│   │   └── order_service.py (350 lines)
 │   │
-│   ├── infrastructure/      # 구현 세부사항 (domain에 의존)
+│   ├── infrastructure/      # implementation details (depends on domain)
 │   │   ├── __init__.py
 │   │   ├── database/
 │   │   │   ├── __init__.py
-│   │   │   ├── connection.py (200줄)
-│   │   │   └── repositories.py (400줄)
+│   │   │   ├── connection.py (200 lines)
+│   │   │   └── repositories.py (400 lines)
 │   │   └── external/
-│   │       ├── email_client.py (150줄)
-│   │       └── payment_client.py (250줄)
+│   │       ├── email_client.py (150 lines)
+│   │       └── payment_client.py (250 lines)
 │   │
-│   └── utils/              # 유틸리티 함수
+│   └── utils/              # utility functions
 │       ├── __init__.py
-│       ├── validators.py   (200줄)
-│       └── formatters.py   (150줄)
+│       ├── validators.py   (200 lines)
+│       └── formatters.py   (150 lines)
 │
 ├── tests/
-│   ├── unit/               # 단위 테스트
-│   │   ├── test_user.py    (400줄)
-│   │   └── test_order.py   (450줄)
-│   └── integration/        # 통합 테스트
-│       └── test_api.py     (600줄)
+│   ├── unit/               # unit tests
+│   │   ├── test_user.py    (400 lines)
+│   │   └── test_order.py   (450 lines)
+│   └── integration/        # integration tests
+│       └── test_api.py     (600 lines)
 │
-├── cli.py                  # CLI 진입점 (200줄)
+├── cli.py                  # CLI entry point (200 lines)
 ├── requirements.txt
 ├── setup.py
 └── README.md
@@ -401,70 +401,70 @@ project/
 
 ## When to Split Files/Classes
 
-### 파일 분할 시점
+### When to split files
 
 ```python
-# 시나리오 1: 파일이 800줄 초과
-# analysis.py (1200줄) → 분할
+# Scenario 1: file exceeds 800 lines
+# analysis.py (1200 lines) → split
 
-# 분할 후:
+# After:
 # analysis/
 # ├── __init__.py
-# ├── structure_analyzer.py  (400줄)
-# ├── noise_analyzer.py      (400줄)
-# └── comparison_analyzer.py (400줄)
+# ├── structure_analyzer.py  (400 lines)
+# ├── noise_analyzer.py      (400 lines)
+# └── comparison_analyzer.py (400 lines)
 
-# 시나리오 2: 관련 없는 클래스들
-# utilities.py (600줄)
+# Scenario 2: unrelated classes
+# utilities.py (600 lines)
 # class EmailSender: ...
 # class DataValidator: ...
 # class FileParser: ...
 
-# 분할 후:
+# After:
 # utils/
-# ├── email.py      (200줄)
-# ├── validators.py (200줄)
-# └── parsers.py    (200줄)
+# ├── email.py      (200 lines)
+# ├── validators.py (200 lines)
+# └── parsers.py    (200 lines)
 ```
 
-### 클래스 분할 시점
+### When to split classes
 
 ```python
-# 시나리오 1: 클래스가 450줄 초과
-class DataProcessor:  # 600줄
+# Scenario 1: class exceeds 450 lines
+class DataProcessor:  # 600 lines
     def load(self): ...
     def validate(self): ...
     def transform(self): ...
     def analyze(self): ...
     def export(self): ...
 
-# 분할 후:
-class DataLoader:      # 150줄
+# After:
+class DataLoader:      # 150 lines
     def load(self): ...
 
-class DataValidator:   # 150줄
+class DataValidator:   # 150 lines
     def validate(self): ...
 
-class DataTransformer: # 150줄
+class DataTransformer: # 150 lines
     def transform(self): ...
 
-class DataAnalyzer:    # 150줄
+class DataAnalyzer:    # 150 lines
     def analyze(self): ...
 
-# 시나리오 2: 여러 책임을 가진 클래스
-class UserManager:  # 400줄
-    def authenticate(self): ...  # 인증
-    def save_to_db(self): ...    # 저장
-    def send_email(self): ...    # 알림
+# Scenario 2: class with multiple responsibilities
+class UserManager:  # 400 lines
+    def authenticate(self): ...  # authentication
+    def save_to_db(self): ...    # storage
+    def send_email(self): ...    # notification
 
-# 분할 후:
-class AuthService:     # 150줄
+# After:
+class AuthService:     # 150 lines
     def authenticate(self): ...
 
-class UserRepository:  # 150줄
+class UserRepository:  # 150 lines
     def save_to_db(self): ...
 
-class NotificationService: # 100줄
+class NotificationService: # 100 lines
     def send_email(self): ...
 ```
 
@@ -474,7 +474,7 @@ class NotificationService: # 100줄
 
 ```python
 class UserFactory:
-    """사용자 객체 생성 담당"""
+    """Responsible for creating user objects"""
 
     @staticmethod
     def create_regular_user(email: str, name: str) -> User:
@@ -518,11 +518,11 @@ class SQLUserRepository:
         self.db = db
 
     def find_by_id(self, id: int) -> Optional[User]:
-        # SQL 구현
+        # SQL implementation
         ...
 
     def save(self, user: User) -> None:
-        # SQL 구현
+        # SQL implementation
         ...
 ```
 
@@ -530,33 +530,33 @@ class SQLUserRepository:
 
 ### DO ✅
 
-- Protocol/Interface 먼저 정의
-- 의존성 주입 사용
-- 작고 집중된 클래스 작성 (225줄 목표)
-- 작고 명확한 메서드 작성 (100줄 이하 권장)
-- 단일 책임 원칙 준수
-- 상속보다 컴포지션 사용
-- 코드 중복 제거
+- Define Protocol/Interface first
+- Use dependency injection
+- Write small, focused classes (target 225 lines)
+- Write small, clear methods (recommended under 100 lines)
+- Follow Single Responsibility Principle
+- Prefer composition over inheritance
+- Remove code duplication
 
 ### DON'T ❌
 
-- God 클래스 만들기
-- 구체 클래스에 직접 의존
-- 깊은 상속 계층
-- 거대한 메서드 (100줄 초과)
-- 여러 책임을 가진 클래스
-- 조기 최적화
-- 불필요한 추상화
+- Create God classes
+- Depend directly on concrete classes
+- Deep inheritance hierarchies
+- Giant methods (over 100 lines)
+- Classes with multiple responsibilities
+- Premature optimization
+- Unnecessary abstraction
 
 ## Checklist
 
-새 코드 작성 시 확인사항:
+When writing new code, verify:
 
-- [ ] 파일이 800줄 이하인가?
-- [ ] 각 클래스가 450줄 이하인가?
-- [ ] 각 메서드가 100줄 이하인가? (초과 시 분할 검토)
-- [ ] 각 클래스가 단일 책임을 가지는가?
-- [ ] Protocol/Interface를 정의했는가?
-- [ ] 의존성 주입을 사용했는가?
-- [ ] 코드가 이해하기 쉬운가?
-- [ ] 테스트하기 쉬운가?
+- [ ] Is the file under 800 lines?
+- [ ] Is each class under 450 lines?
+- [ ] Is each method under 100 lines? (consider splitting if exceeded)
+- [ ] Does each class have a single responsibility?
+- [ ] Is a Protocol/Interface defined?
+- [ ] Is dependency injection used?
+- [ ] Is the code easy to understand?
+- [ ] Is it easy to test?

@@ -2,66 +2,66 @@
 
 ## Overview
 
-PubChem REST API를 활용하여 화학물질의 MSDS(Material Safety Data Sheet) 정보를 조회하고,
-GHS(Globally Harmonized System) 분류 기반으로 위험도를 자동 평가하는 스킬입니다.
+A skill that retrieves MSDS (Material Safety Data Sheet) information for chemicals using the PubChem REST API,
+and automatically evaluates hazard levels based on GHS (Globally Harmonized System) classification.
 
 ## Features
 
 ### 1. Chemical Search
-- **이름 검색**: 화학물질 일반명/IUPAC명으로 검색
-- **CAS 번호 검색**: CAS Registry Number로 검색
-- **배치 검색**: 여러 화학물질을 한 번에 조회
+- **Name search**: Search by common name or IUPAC name
+- **CAS number search**: Search by CAS Registry Number
+- **Batch search**: Look up multiple chemicals at once
 
 ### 2. Information Retrieved
-- IUPAC 이름
-- 분자식 (Molecular Formula)
-- 분자량 (Molecular Weight)
+- IUPAC name
+- Molecular Formula
+- Molecular Weight
 - PubChem CID
-- GHS 분류 정보 (위험 문구, 픽토그램, 신호어)
+- GHS classification data (hazard statements, pictograms, signal words)
 
 ### 3. Hazard Classification
-자동 위험도 3단계 분류:
+Automatic 3-level hazard classification:
 
 | Level | Criteria | Action |
 |-------|----------|--------|
-| **HIGH** | Signal word "Danger", acute toxicity, carcinogen, explosive, pyrophoric | 별도 안전 섹션, 후드 사용 필수 |
-| **MEDIUM** | Signal word "Warning", irritant, flammable, corrosive | 표준 취급 지침 준수 |
-| **LOW** | No significant hazard keywords, GRAS | 일반 취급 가능 |
+| **HIGH** | Signal word "Danger", acute toxicity, carcinogen, explosive, pyrophoric | Separate safety section, fume hood required |
+| **MEDIUM** | Signal word "Warning", irritant, flammable, corrosive | Follow standard handling guidelines |
+| **LOW** | No significant hazard keywords, GRAS | General handling allowed |
 
 ### 4. Caching
-- 경로: `~/.claude/msds_cache/`
-- 형식: JSON (MD5 hash 파일명)
-- 만료: 30일
-- 자동 관리: 만료 캐시 자동 삭제
+- Path: `~/.claude/msds_cache/`
+- Format: JSON (MD5 hash filename)
+- Expiry: 30 days
+- Auto-management: Expired cache auto-deleted
 
 ## Installation
 
-추가 패키지 설치 불필요. Python 3.8+ 표준 라이브러리만 사용.
+No additional packages required. Uses only Python 3.8+ standard library.
 
 ## Usage
 
 ### CLI
 
 ```bash
-# 기본 데모 (ethanol, acetonitrile, sodium hydroxide)
+# Basic demo (ethanol, acetonitrile, sodium hydroxide)
 python msds_lookup.py
 
-# 이름으로 검색
+# Search by name
 python msds_lookup.py --name "acetonitrile"
 
-# CAS 번호로 검색
+# Search by CAS number
 python msds_lookup.py --cas "75-05-8"
 
-# 배치 검색
+# Batch search
 python msds_lookup.py --batch "ethanol,acetonitrile,sodium hydroxide"
 
-# 캐시 무시
+# Ignore cache
 python msds_lookup.py --name "ethanol" --no-cache
 
-# 캐시 전체 삭제
+# Clear all cache
 python msds_lookup.py --clear-cache
 
-# 상세 로그
+# Verbose logging
 python msds_lookup.py --name "ethanol" --verbose
 ```
 
@@ -70,34 +70,34 @@ python msds_lookup.py --name "ethanol" --verbose
 ```python
 from msds_lookup import lookup_chemical, lookup_batch, classify_hazard
 
-# 단일 조회
+# Single lookup
 result = lookup_chemical(name="acetonitrile")
 print(result["hazard"]["level"])  # "HIGH"
 print(result["molecular_formula"])  # "C2H3N"
 
-# CAS 번호로 조회
+# Lookup by CAS number
 result = lookup_chemical(cas="75-05-8")
 
-# 배치 조회
+# Batch lookup
 results = lookup_batch(["ethanol", "acetonitrile", "sodium hydroxide"])
 for r in results:
     print(f"{r['query']}: {r['hazard']['level']}")
 
-# 캐시 없이 조회
+# Lookup without cache
 result = lookup_chemical(name="ethanol", use_cache=False)
 ```
 
-### hypothesis-generation 스킬과 통합
+### Integration with hypothesis-generation skill
 
-hypothesis-generation 스킬의 단계 6 (실험 설계) 이후 자동으로 호출됩니다:
+Automatically called after step 6 (experiment design) of the hypothesis-generation skill:
 
 ```python
 from msds_lookup import lookup_chemical
 
-# 실험에서 사용할 화학물질 목록 추출
+# Extract list of chemicals used in the experiment
 chemicals = ["formate", "galactose", "acetonitrile"]
 
-# 각 물질 조회 및 위험도 분류
+# Look up each substance and classify hazard
 for chem in chemicals:
     result = lookup_chemical(name=chem)
     hazard = result.get("hazard", {})
@@ -168,15 +168,15 @@ Rate limit: PubChem allows ~5 requests/second. Batch mode includes 300ms delay b
 
 ## Limitations
 
-- PubChem 데이터에 의존: 모든 화학물질을 찾을 수 없을 수 있음
-- GHS 분류는 키워드 기반: 실제 SOP/안전작업서와 차이가 있을 수 있음
-- 참고용 자료: 공식 MSDS 문서를 반드시 확인해야 함
-- 네트워크 필요: 오프라인에서는 캐시된 데이터만 사용 가능
+- Depends on PubChem data: not all chemicals may be found
+- GHS classification is keyword-based: may differ from actual SOP/safety documents
+- Reference only: official MSDS documents must always be consulted
+- Network required: only cached data available offline
 
 ## Related Skills
 
-- **hypothesis-generation**: 실험 설계 시 자동 안전정보 통합
-- **md-task-builder**: 실험 프로토콜에 안전정보 섹션 자동 추가
+- **hypothesis-generation**: Automatic safety information integration during experiment design
+- **md-task-builder**: Automatically adds safety information section to experiment protocols
 
 ## Version History
 

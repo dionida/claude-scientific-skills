@@ -1,82 +1,82 @@
 ---
 name: improvement-analyzer
-description: 사이클 종료 시 개선점 도출 도구. (1) P1~P4 에러·회귀 패턴 분석, (2) 병목 구간 식별, (3) upstream 변경사항 확인, (4) 사이클 로그(docs/logs/cycle-N.md) 생성, (5) 다음 사이클 최적화 제안. P5 전담.
+description: Tool for deriving improvements at cycle end. (1) Error/regression pattern analysis for P1-P4, (2) bottleneck identification, (3) upstream change verification, (4) cycle log generation (docs/logs/cycle-N.md), (5) next cycle optimization suggestions. Dedicated to P5.
 ---
 
-# Improvement Analyzer (개선점 분석) — P5 전담
+# Improvement Analyzer — Dedicated to P5
 
-사이클 종료 시 에러 패턴을 분석하고 다음 사이클을 개선하는 스킬.
+Skill for analyzing error patterns at cycle end and improving the next cycle.
 
-## 실행 방식
+## Execution Method
 
-Step 1–3은 파일 읽기+분석이므로 에이전트 없이 직접 처리한다.
-upstream 확인만 Bash로 `git fetch upstream && git log upstream/main..HEAD --oneline` 실행.
+Steps 1-3 involve file reading + analysis, so handle directly without agents.
+Only upstream verification runs via Bash: `git fetch upstream && git log upstream/main..HEAD --oneline`.
 
-## 워크플로우
+## Workflow
 
 ```
-P1~P4 전 과정 데이터 입력
+Input data from all P1-P4 phases
     ↓
-Step 1 + Step 2 + Step 3: 직접 순차 실행
+Step 1 + Step 2 + Step 3: run sequentially, directly
     ↓
-Step 4: 사이클 로그 생성 (docs/logs/cycle-N.md)
-Step 5: 다음 사이클 개선 제안
+Step 4: generate cycle log (docs/logs/cycle-N.md)
+Step 5: improvement suggestions for next cycle
     ↓
-다음 사이클 P1 입력에 반영
+Incorporate into next cycle P1 input
 ```
 
 ---
 
-## Step 1: 에러·회귀 패턴 분석
+## Step 1: Error/Regression Pattern Analysis
 
-수집 대상: P3 에러 로그, P4 판정 결과, 회귀 이력, 디버그 루프 횟수.
-반복 에러 유형, 회귀 원인 비율(코드 vs 요건), 에러 집중 모듈을 분석한다.
+Collect: P3 error logs, P4 verdict results, regression history, debug loop count.
+Analyze: recurring error types, regression cause ratio (code vs. requirements), error-concentrated modules.
 
-## Step 2: 병목 구간 식별
+## Step 2: Bottleneck Identification
 
-각 Phase의 반복 횟수를 기대치와 비교. P3 디버그 3회, P4 회귀 1회 이상이면 병목.
+Compare each Phase's iteration count against expectations. Bottleneck if P3 debug >= 3 times or P4 regression >= 1 time.
 
-## Step 3: upstream 변경사항 확인
+## Step 3: Upstream Change Verification
 
 ```bash
 git fetch upstream
 git log upstream/main..HEAD --oneline
 ```
 
-## Step 4: 사이클 로그 생성
+## Step 4: Generate Cycle Log
 
-`docs/logs/cycle-{N}.md`에 P1~P4 전 과정 요약, 미해결 에러, 개선 메모를 기록.
+Record in `docs/logs/cycle-{N}.md`: full P1-P4 summary, unresolved errors, improvement notes.
 
-## Step 5: 다음 사이클 개선 제안
+## Step 5: Next Cycle Improvement Suggestions
 
-문제 → 원인 → 제안 → 적용 Phase 형식으로 구체적 개선안 제시.
+Present specific improvements in Problem → Cause → Suggestion → Applicable Phase format.
 
 ---
 
-## 사전 확인 (모르면 물어보기)
+## Pre-check (Ask if uncertain)
 
-작업 시작 전 다음 항목이 불명확하면 **추측하지 말고 사용자에게 질문한다**:
-- 분석 대상 사이클 범위 (현재 사이클만? 전체?)
-- 에러 로그 위치
-- upstream 레포 URL/브랜치
+Before starting work, if any of the following are unclear, **do not guess — ask the user**:
+- Scope of cycles to analyze (current cycle only? all?)
+- Error log location
+- Upstream repo URL/branch
 
-## 완료 체크리스트 (끝나면 대조 보고)
+## Completion Checklist (Report when done)
 
 ```
-✅ 에러·회귀 패턴 분석 완료
-✅ 병목 구간 식별 완료
-✅ upstream 변경사항 확인 완료
-✅ 사이클 로그 docs/logs/cycle-N.md 생성
-✅ 개선 제안 N건 도출
-⬜ [누락 항목 있으면 여기에 명시]
+✅ Error/regression pattern analysis complete
+✅ Bottleneck identification complete
+✅ Upstream change verification complete
+✅ Cycle log docs/logs/cycle-N.md generated
+✅ N improvement suggestions derived
+⬜ [List any missing items here]
 ```
 
-## 종료 조건
+## Exit Conditions
 
-사이클 로그 저장, 미해결 목록 작성, requirements.txt 갱신, 커밋 `[P5] log: 사이클 N 완료`.
+Save cycle log, write unresolved list, update requirements.txt, commit `[P5] log: cycle N complete`.
 
-## 스킬 간 연동
+## Skill Integrations
 
-- session-continuity (컨텍스트 보존)
-- research-discussion Record (디스커션 기록)
-- git-workflow-manager (upstream 추적·파일 정리)
+- session-continuity (context preservation)
+- research-discussion Record (discussion recording)
+- git-workflow-manager (upstream tracking, file cleanup)

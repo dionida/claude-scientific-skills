@@ -1,6 +1,6 @@
 ---
 name: git-workflow-manager
-description: Comprehensive Git workflow management for clean repositories. ALWAYS enforces git pull before modifications in any git repository, automatically cleans up test/temp files keeping only final versions, detects duplicate files and suggests consolidation. 연구 코딩 파이프라인용 브랜치 규칙, 커밋 태그([P1]~[P5]), upstream 추적 절차 포함.
+description: Comprehensive Git workflow management for clean repositories. ALWAYS enforces git pull before modifications in any git repository, automatically cleans up test/temp files keeping only final versions, detects duplicate files and suggests consolidation. Includes branch rules for research coding pipeline, commit tags ([P1]-[P5]), and upstream tracking procedures.
 ---
 
 # Git Workflow Manager
@@ -17,111 +17,111 @@ Enforces best practices: git pull before modifications, automatic test file clea
 
 ```bash
 git status
-git pull origin dev  # 또는 main
+git pull origin dev  # or main
 ```
 
 ### 2. During Development
 
-테스트/임시 파일 정리: test_*, temp_*, *_backup.*, *_old.*, scratch_*, debug_*
+Clean up test/temp files: test_*, temp_*, *_backup.*, *_old.*, scratch_*, debug_*
 
 ### 3. After Completing Work
 
-중복 파일 검출 및 정리.
+Detect and clean up duplicate files.
 
 ---
 
-## 파이프라인 브랜치 전략
+## Pipeline Branch Strategy
 
 ```
-main              # 검증 완료된 코드만 (P4 ✅ 통과 후 머지)
-├── dev           # 개발 중인 코드 (P2~P3 작업)
-├── exp/{name}    # 실험별 브랜치 (P1 요건 단위)
-└── fix/{issue}   # P4 ❌ → P2 회귀 시 수정 브랜치
+main              # validated code only (merge after P4 ✅ pass)
+├── dev           # code under development (P2-P3 work)
+├── exp/{name}    # per-experiment branches (P1 requirement units)
+└── fix/{issue}   # fix branch when P4 ❌ → P2 regression
 ```
 
-규칙:
-- P2 작업은 `exp/{실험명}` 브랜치에서 수행
-- P4 ✅ 통과 시 exp/ → dev → main 순서로 머지
-- P4 ❌ 시 `fix/{issue-N}` 브랜치 생성 → 수정 → exp/에 머지
-- main에 직접 커밋 금지
+Rules:
+- P2 work is done on `exp/{experiment-name}` branch
+- On P4 ✅ pass: merge exp/ → dev → main in order
+- On P4 ❌: create `fix/{issue-N}` branch → fix → merge into exp/
+- No direct commits to main
 
 ---
 
-## 파이프라인 커밋 태그
+## Pipeline Commit Tags
 
 ```
-형식: [Phase] type: 설명
+Format: [Phase] type: description
 
-Phase 태그:
-  [P1]   — 요건 문서 작성/수정
-  [P1.5] — 매핑 문서 작성, 레포 Fork
-  [P2]   — 코드 구현, 리팩토링, 테스트 작성
-  [P3]   — 에러 수정
-  [P4]   — 검증 결과 기록
-  [P5]   — 사이클 로그, 개선 메모
+Phase tags:
+  [P1]   — write/modify requirements document
+  [P1.5] — write mapping document, Fork repo
+  [P2]   — code implementation, refactoring, test writing
+  [P3]   — error fixes
+  [P4]   — record validation results
+  [P5]   — cycle log, improvement notes
 
 type:
   feat / fix / refactor / test / docs / chore
 ```
 
-예시:
+Examples:
 ```
-[P1.5] docs: reference_mapping.md 작성
-[P2] feat: ribose 전환 모델 구현
-[P3] fix: pH 계산 오류 수정 (수정 1/3)
-[P4] docs: 3중 비교 결과 기록 ✅
-[P5] log: 사이클 1 완료, 개선 메모 추가
+[P1.5] docs: write reference_mapping.md
+[P2] feat: implement ribose conversion model
+[P3] fix: fix pH calculation error (fix 1/3)
+[P4] docs: record triple comparison results ✅
+[P5] log: cycle 1 complete, add improvement notes
 ```
 
 ---
 
-## Fork 레포 Upstream 관리
+## Fork Repo Upstream Management
 
 ```bash
-# 초기 설정 (P1.5에서 Fork 후)
+# Initial setup (after Fork in P1.5)
 git remote add upstream https://github.com/{original}/{repo}.git
 
-# P5에서 매 사이클 확인
+# Check every cycle in P5
 git fetch upstream
 git log HEAD..upstream/main --oneline
 
-# 관련 있는 업데이트 머지 (다음 사이클 P2에서)
+# Merge relevant updates (in next cycle P2)
 git checkout exp/{name}
 git merge upstream/main
 ```
 
 ---
 
-## 파이프라인 통합 워크플로우
+## Pipeline Integration Workflow
 
 ```bash
-# 1. 사이클 시작 — git 상태 확인
+# 1. Cycle start — check git status
 git status && git pull
 
-# 2. P1.5 — Fork & 브랜치 생성
-git checkout -b exp/{실험명}
+# 2. P1.5 — Fork & create branch
+git checkout -b exp/{experiment-name}
 
-# 3. P2 — 구현 (수정 항목별 커밋)
-git commit -m "[P2] feat: {수정 내용}"
+# 3. P2 — implementation (commit per modified item)
+git commit -m "[P2] feat: {change description}"
 
-# 4. P3 — 에러 수정 시
-git commit -m "[P3] fix: {에러 내용}"
+# 4. P3 — when fixing errors
+git commit -m "[P3] fix: {error description}"
 
-# 5. P4 ❌ 회귀 시
+# 5. P4 ❌ regression
 git checkout -b fix/{issue-N}
-# ... 수정 ...
-git commit -m "[P2] fix: P4 회귀 — {내용}"
-git checkout exp/{실험명}
+# ... fix ...
+git commit -m "[P2] fix: P4 regression — {description}"
+git checkout exp/{experiment-name}
 git merge fix/{issue-N}
 
-# 6. P4 ✅ 통과 시
-git checkout dev && git merge exp/{실험명}
+# 6. P4 ✅ pass
+git checkout dev && git merge exp/{experiment-name}
 git checkout main && git merge dev
 
-# 7. P5 — 로그 커밋
-git commit -m "[P5] log: 사이클 N 완료"
+# 7. P5 — log commit
+git commit -m "[P5] log: cycle N complete"
 
-# 8. 클린업
+# 8. Cleanup
 git push origin main
 ```
 
@@ -136,17 +136,17 @@ git push origin main
 
 ---
 
-## 커밋/푸시/PR 사전 확인 (MANDATORY)
+## Pre-Confirmation Before Commit/Push/PR (MANDATORY)
 
-**커밋, 푸시, PR 생성 전에 반드시 사용자에게 확인을 받는다.** 자동으로 수행하지 않는다.
+**Always get user confirmation before commit, push, or PR creation.** Do not perform automatically.
 
-### 확인 필요 동작
-1. **커밋** — 커밋 메시지와 포함 파일 목록을 보여주고 "커밋할까요?" 확인
-2. **푸시** — 대상 remote/branch를 보여주고 "푸시할까요?" 확인
-3. **PR 생성** — PR 제목, 본문, base/head branch를 보여주고 "PR 생성할까요?" 확인
+### Actions requiring confirmation
+1. **Commit** — show commit message and file list, then ask "Shall I commit?"
+2. **Push** — show target remote/branch, then ask "Shall I push?"
+3. **PR creation** — show PR title, body, base/head branch, then ask "Shall I create the PR?"
 
-### 규칙
-- 사용자가 "커밋해", "푸시해", "PR 만들어" 등 **명시적으로 요청**해도 실행 직전 요약을 보여주고 최종 확인
-- 커밋+푸시를 한 번에 요청해도 각 단계별로 확인 (커밋 확인 → 푸시 확인)
-- `--force`, `--force-with-lease` 푸시는 **반드시** 위험성 경고 후 확인
-- 이 규칙은 모든 git 레포에 적용 (claude-scientific-skills, UDH_Clustering, Kinetic-modeling 등)
+### Rules
+- Even if user **explicitly requests** "commit", "push", "create PR", etc., show a summary and get final confirmation just before executing
+- Even if commit+push requested together, confirm each step separately (confirm commit → confirm push)
+- `--force`, `--force-with-lease` pushes **must** include a danger warning before confirmation
+- This rule applies to all git repos (claude-scientific-skills, UDH_Clustering, Kinetic-modeling, etc.)

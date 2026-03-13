@@ -9,59 +9,59 @@ Search and retrieve files from Google Drive via the connected MCP gdrive server.
 
 ## Core Tool
 
-**`mcp__gdrive__search`** — Google Drive 파일 검색 도구 (MCP gdrive 서버 필요)
+**`mcp__gdrive__search`** -- Google Drive file search tool (requires MCP gdrive server)
 
 ## Usage
 
 ### Basic File Search
 
 ```
-mcp__gdrive__search(query="<검색어>")
+mcp__gdrive__search(query="<search term>")
 ```
 
-반환값: 파일명, 파일 ID, MIME 타입, 수정일, 웹 링크 등
+Returns: filename, file ID, MIME type, modification date, web link, etc.
 
 ### Common Search Examples
 
 ```
-# 논문 PDF 찾기
-mcp__gdrive__search(query="논문 site:drive.google.com type:pdf")
+# Find paper PDFs
+mcp__gdrive__search(query="paper 2026 site:drive.google.com type:pdf")
 
-# 스프레드시트 검색
-mcp__gdrive__search(query="실험 데이터 mimeType:application/vnd.google-apps.spreadsheet")
+# Search spreadsheets
+mcp__gdrive__search(query="experiment data mimeType:application/vnd.google-apps.spreadsheet")
 
-# 특정 폴더 내 문서
-mcp__gdrive__search(query="회의록 in:folder")
+# Documents in a specific folder
+mcp__gdrive__search(query="meeting notes in:folder")
 
-# 키워드로 문서 찾기
+# Find by keyword
 mcp__gdrive__search(query="UDH clustering results")
 ```
 
 ---
 
-## 주요 활용 시나리오
+## Key Use Cases
 
-| 시나리오 | 쿼리 예시 |
+| Scenario | Query Example |
 |----------|-----------|
-| 논문/보고서 PDF | `"실험명 report"` |
-| Google 스프레드시트 | `"데이터 분석"` |
-| Google Docs 문서 | `"회의록 2026"` |
-| 프레젠테이션 | `"발표자료 슬라이드"` |
-| 특정 프로젝트 파일 | `"프로젝트명"` |
+| Paper/report PDFs | `"experiment name report"` |
+| Google Spreadsheets | `"data analysis"` |
+| Google Docs | `"meeting notes 2026"` |
+| Presentations | `"presentation slides"` |
+| Specific project files | `"project name"` |
 
 ---
 
-## 주의사항
+## Notes
 
-- **MCP gdrive 서버가 연결된 세션에서만 작동** (`mcp__gdrive__search` 도구 활성화 필요)
-- 검색 결과는 Google Drive 검색 엔진 기준으로 반환 (파일명, 내용 전체 텍스트 포함)
-- 파일 다운로드/수정은 이 스킬 범위 외 — 별도 Google Drive API 연동 필요
-- 검색어는 한국어/영어 모두 지원
+- **Only works in sessions where the MCP gdrive server is connected** (`mcp__gdrive__search` tool must be active)
+- Search results are returned based on Google Drive search engine (includes filename and full-text content)
+- File download/modification is outside this skill's scope -- separate Google Drive API integration required
+- Search terms support both Korean and English
 
 ---
 
-## 연동 스킬
+## Related Skills
 
-- `pdf` — Drive에서 찾은 PDF 파일 분석 시 활용
-- `literature-review` — 논문 파일 검색 후 리뷰 작성
-- `scientific-writing` — 문서 검색 후 작성 작업 연계
+- `pdf` -- For analyzing PDF files found on Drive
+- `literature-review` -- Link to review writing after finding paper files
+- `scientific-writing` -- Chain document search to writing tasks

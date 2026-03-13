@@ -1,50 +1,56 @@
 ---
 name: journal-presentation-maker
-description: Automated academic presentation creation and review. Use when (1) creating journal club presentations, literature review slides, or research overview presentations, or (2) reviewing lab meeting/journal club PPTs for graph/table accuracy, scientific content validity, and speaker notes consistency. Searches academic databases (PubMed, Crossref, bioRxiv, arXiv), generates professional PowerPoint slides with Arial font and Korean speaker notes. Also reviews existing PPTs via python-pptx analysis and 호서대 OneDrive PowerPoint Online visual inspection.
+description: Automated academic presentation creation and review. Use when (1) creating journal club presentations, literature review slides, or research overview presentations, or (2) reviewing lab meeting/journal club PPTs for graph/table accuracy, scientific content validity, and speaker notes consistency. Searches academic databases (PubMed, Crossref, bioRxiv, arXiv), generates professional PowerPoint slides with Arial font and speaker notes. Also reviews existing PPTs via python-pptx analysis and OneDrive PowerPoint Online visual inspection.
 ---
 
 # Journal Presentation Maker
 
-## 실행 방식
-이 스킬의 모든 작업은 반드시 **Agent tool**을 사용해 서브에이전트로 실행할 것.
-직접 실행하지 말고, 작업 전체를 Agent에 위임한다.
+## Execution Method
+All tasks in this skill must be run as a subagent using the **Agent tool**.
+Do not run directly; delegate the entire task to the Agent.
 
-## 같이 쓰면 좋은 스킬들
+## Complementary Skills
 
-| 스킬 | 언제 같이 쓰는가 |
+| Skill | When to use together |
 |------|----------------|
-| **pubmed-database** | PubMed 직접 쿼리로 논문 검색 |
-| **perplexity-search** | Google·bioRxiv 등 범용 논문 검색 |
-| **openalex-database** | 논문 메타데이터·인용수 자동 수집 |
-| **biorxiv-database** | bioRxiv/medRxiv 프리프린트 전용 검색 |
-| **literature-review** | 체계적 문헌 리뷰 (PRISMA 기준) |
-| **research-assistant** | 문헌 리뷰·사실관계 확인 |
-| **markitdown** | 로컬 PDF → Markdown 변환 후 내용 추출 |
-| **paper-2-web** | 논문 PDF → 웹 페이지 변환 (figure 추출 용이) |
-| **scientific-schematics** | 메커니즘·워크플로우 다이어그램 생성 |
-| **scientific-visualization** | 그래프/figure 새로 만들 때 |
-| **infographics** | 복잡한 데이터 → 인포그래픽 자동 변환 |
-| **scientific-writing** | 슬라이드 텍스트 학술적 품질 검증 |
-| **citation-management** | Zotero·BibTeX 자동 정렬 및 포맷 변환 |
-| **academic-term-rules** | 생명공학·생화학 학술 표기 자동 검증 |
-| **pptx-reviewer** | PPT 생성 후 학술 표기 오류·레이아웃 검토 |
+| **pubmed-database** | Direct PubMed query for paper search |
+| **perplexity-search** | General paper search including Google and bioRxiv |
+| **openalex-database** | Auto-collect paper metadata and citation counts |
+| **biorxiv-database** | Preprint-specific search for bioRxiv/medRxiv |
+| **literature-review** | Systematic literature review (PRISMA criteria) |
+| **research-assistant** | Literature review and fact-checking |
+| **markitdown** | Convert local PDF to Markdown for content extraction |
+| **paper-2-web** | Convert paper PDF to web page (easier figure extraction) |
+| **scientific-schematics** | Generate mechanism/workflow diagrams |
+| **scientific-visualization** | When creating new graphs/figures |
+| **infographics** | Auto-convert complex data to infographics |
+| **scientific-writing** | Validate academic quality of slide text |
+| **citation-management** | Auto-sort and format Zotero/BibTeX |
+| **academic-term-rules** | Auto-validate biotech/biochemistry academic notation |
+| **pptx-reviewer** | Review academic notation errors and layout after PPT generation |
 
-### 권장 워크플로우
+### Recommended Workflow
 
 ```
-openalex-database / biorxiv-database / pubmed-database   ← 논문 모으기
-         ↓
-literature-review                      ← 체계적 검토
-         ↓
-markitdown / paper-2-web               ← PDF 내용 추출
-         ↓
-journal-presentation-maker             ← PPT 구성
-         ↓
-scientific-schematics / infographics   ← 새 그림 추가
-         ↓
-scientific-writing / citation-management ← 텍스트·인용 정리
-         ↓
-pptx-reviewer                          ← 최종 검토
+openalex-database / biorxiv-database / pubmed-database   <- Gather papers
+         |
+         v
+literature-review                      <- Systematic review
+         |
+         v
+markitdown / paper-2-web               <- Extract PDF content
+         |
+         v
+journal-presentation-maker             <- Compose PPT
+         |
+         v
+scientific-schematics / infographics   <- Add new figures
+         |
+         v
+scientific-writing / citation-management <- Clean text and citations
+         |
+         v
+pptx-reviewer                          <- Final review
 ```
 
 ## Overview
@@ -99,16 +105,16 @@ Use web_search and web_fetch tools to search academic literature:
 
 2. **Figure extraction strategy** (4-tier approach):
 
-   **우선순위**: Tier 0 (로컬 PDF xref) → Tier 1 (PMC) → Tier 2 (Chrome 스크린샷) → Tier 3 (Placeholder)
+   **Priority**: Tier 0 (local PDF xref) -> Tier 1 (PMC) -> Tier 2 (Chrome screenshot) -> Tier 3 (Placeholder)
 
-   **CRITICAL: Figure 이미지만 추출할 것. 전체 페이지를 렌더링(get_pixmap)하여 PPT에 넣지 말 것.**
-   - 전체 페이지 렌더링은 Figure 외에 본문 텍스트, 캡션, 헤더/푸터가 모두 포함되어 부적절
-   - 반드시 `extract_image(xref)` 방식으로 embedded Figure 이미지만 추출
-   - xref 이미지가 불완전할 경우(벡터+래스터 혼합) → Tier 2(Chrome 스크린샷)로 fallback
+   **CRITICAL: Extract figure images only. Do NOT render full pages (get_pixmap) and insert into PPT.**
+   - Full page rendering includes body text, captions, headers/footers in addition to figures -- inappropriate
+   - Must use `extract_image(xref)` to extract only embedded figure images
+   - If xref image is incomplete (mixed vector+raster) -> fallback to Tier 2 (Chrome screenshot)
 
-   **Tier 0: 로컬 PDF xref 추출 (최우선 시도 — 유료 저널에 가장 효과적)**
+   **Tier 0: Local PDF xref extraction (first priority -- most effective for paid journals)**
 
-   사용자가 로컬 PDF 파일을 제공한 경우 PyMuPDF(fitz)로 embedded 이미지만 추출합니다.
+   If user provides a local PDF file, extract only embedded images using PyMuPDF (fitz).
 
    ```python
    import fitz  # PyMuPDF (pip install pymupdf)
@@ -116,7 +122,7 @@ Use web_search and web_fetch tools to search academic literature:
 
    doc = fitz.open("paper.pdf")
 
-   # 1. 각 페이지별 이미지 목록 확인
+   # 1. Check image list per page
    for page_num in range(len(doc)):
        page = doc[page_num]
        images = page.get_images(full=True)
@@ -125,106 +131,106 @@ Use web_search and web_fetch tools to search academic literature:
            info = doc.extract_image(xref)
            w, h = info["width"], info["height"]
            print(f"Page {page_num+1}: xref={xref}, {w}x{h}, {info['ext']}")
-           # 작은 이미지(로고, 아이콘, 데이터포인트 등)는 건너뜀
+           # Skip small images (logos, icons, data points, etc.)
            if w < 500 or h < 300:
                continue
 
-   # 2. Figure 이미지 저장 (xref 기반 — Figure 그림 부분만)
-   doc.extract_image(xref)["image"]  # bytes로 반환
+   # 2. Save Figure image (xref-based — Figure portion only)
+   doc.extract_image(xref)["image"]  # returns bytes
    with open(f"fig{n}.{ext}", "wb") as f:
        f.write(info["image"])
    ```
 
-   **Figure caption 추출 (텍스트 기반):**
+   **Figure caption extraction (text-based):**
    ```python
    for page_num in range(len(doc)):
        page = doc[page_num]
        text = page.get_text("text")
-       # "FIGURE N" 또는 "Fig. N" 패턴으로 caption 위치 찾기
+       # Find caption position by "FIGURE N" or "Fig. N" pattern
        idx = text.find("FIGURE 1")
        if idx >= 0:
-           caption = text[idx:idx+600]  # 약 500자
+           caption = text[idx:idx+600]  # ~500 characters
    ```
 
-   **python-pptx로 PPT에 삽입:**
+   **Inserting into PPT with python-pptx:**
    ```python
    from pptx.util import Inches
    from PIL import Image
 
-   # 이미지 원본 크기 확인 (비율 유지)
+   # Check original image size (preserve aspect ratio)
    with Image.open(fig_path) as img:
        orig_w, orig_h = img.size
 
-   # 슬라이드 가용 영역에 맞게 비율 유지 스케일링
+   # Scale to fit slide area while preserving aspect ratio
    max_w = Inches(12.5)
    max_h = Inches(3.5)
    scale = min(max_w / orig_w, max_h / orig_h)
    fig_w = orig_w * scale
    fig_h = orig_h * scale
 
-   # 슬라이드 가로 중앙 정렬
+   # Center horizontally on slide
    fig_left = (slide_width - fig_w) / 2
-   fig_top  = slide_height - fig_h - Inches(0.5)  # 하단에서 여백
+   fig_top  = slide_height - fig_h - Inches(0.5)  # margin from bottom
 
    slide.shapes.add_picture(fig_path, fig_left, fig_top, fig_w, fig_h)
    ```
 
-   **장점:**
-   - 인터넷 접속 불필요
-   - 유료 저널(Wiley, Elsevier, ACS 등) 논문에서도 완벽 작동
-   - 원본 고해상도 이미지 그대로 추출 (2000px+ 해상도 일반적)
-   - PDF에 embedded된 모든 figure를 정확히 추출
-   - 캡션 텍스트도 함께 추출 가능
+   **Advantages:**
+   - No internet access required
+   - Works perfectly for paid journals (Wiley, Elsevier, ACS, etc.)
+   - Extracts original high-resolution images (2000px+ resolution common)
+   - Accurately extracts all figures embedded in PDF
+   - Can also extract caption text
 
-   **주의사항:**
-   - 작은 이미지(너비 < 500px 또는 높이 < 300px)는 로고/아이콘이므로 건너뜀
-   - 한 페이지에 여러 이미지가 있으면 크기로 필터링
-   - PDF 페이지와 논문 Figure 번호를 수동으로 매핑 필요
-     (예: Page 2 = Figure 1, Page 3 = Figure 2 등)
-   - PyMuPDF 필요: `pip install pymupdf`
-   - Pillow 필요 (크기 계산): `pip install pillow`
+   **Notes:**
+   - Skip small images (width < 500px or height < 300px) -- likely logos/icons
+   - If multiple images on one page, filter by size
+   - Need to manually map PDF pages to paper figure numbers
+     (e.g., Page 2 = Figure 1, Page 3 = Figure 2, etc.)
+   - Requires PyMuPDF: `pip install pymupdf`
+   - Requires Pillow (for size calculation): `pip install pillow`
 
-   **Tier 1: PMC Open Access (로컬 PDF 없는 경우 첫 번째 시도)**
-   - DOI → PMCID 변환: `web_fetch("https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/?ids={DOI}&format=json")`
-   - PMC 논문 페이지 접근: `web_fetch("https://pmc.ncbi.nlm.nih.gov/articles/{PMCID}/")`
-   - Figure 이미지 URL 추출: PMC에서 figure는 보통 `/pmc/articles/PMC.../figure/fig1/` 형태
-   - 캡션 텍스트 함께 추출
-   - Open Access 논문은 figure 직접 접근 가능
+   **Tier 1: PMC Open Access (first attempt when no local PDF)**
+   - DOI to PMCID conversion: `web_fetch("https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/?ids={DOI}&format=json")`
+   - Access PMC paper page: `web_fetch("https://pmc.ncbi.nlm.nih.gov/articles/{PMCID}/")`
+   - Extract figure image URL: PMC figures are usually in `/pmc/articles/PMC.../figure/fig1/` format
+   - Extract caption text alongside
+   - Open Access papers allow direct figure access
 
-   **Tier 2: Chrome MCP 브라우저 캡처 (Tier 1 실패 시)**
-   - 브라우저 도구 사용하여 논문 페이지 내비게이션:
+   **Tier 2: Chrome MCP browser capture (when Tier 1 fails)**
+   - Navigate paper page using browser tools:
      ```
-     1. tabs_context_mcp → 탭 ID 확인
-     2. navigate(url=논문_URL, tabId=탭ID)
-     3. find(query="Figure 1" 또는 "Fig. 1", tabId=탭ID) → figure 요소 위치 확인
-     4. scroll_to(ref=figure_ref, tabId=탭ID) → figure로 스크롤
-     5. computer(action="screenshot", tabId=탭ID) → 전체 화면 캡처
-     6. computer(action="zoom", region=[x0,y0,x1,y1], tabId=탭ID) → figure 영역만 확대 캡처
+     1. tabs_context_mcp -> confirm tab ID
+     2. navigate(url=paper_URL, tabId=tabID)
+     3. find(query="Figure 1" or "Fig. 1", tabId=tabID) -> locate figure element
+     4. scroll_to(ref=figure_ref, tabId=tabID) -> scroll to figure
+     5. computer(action="screenshot", tabId=tabID) -> capture full screen
+     6. computer(action="zoom", region=[x0,y0,x1,y1], tabId=tabID) -> capture figure area only
      ```
-   - 캡처된 스크린샷을 슬라이드에 삽입할 이미지로 활용
-   - 반드시 figure caption과 출처 표기 포함
+   - Use captured screenshot as image to insert into slide
+   - Must include figure caption and source attribution
 
-   **Tier 3: Placeholder + 사용자 안내 (Tier 1, 2 모두 실패 시)**
-   - 슬라이드에 figure placeholder 박스 생성:
+   **Tier 3: Placeholder + user guidance (when both Tier 1 and 2 fail)**
+   - Create figure placeholder box in slide:
      ```html
      <div class="figure-placeholder">
-       <p>[Figure X를 여기에 삽입하세요]</p>
+       <p>[Insert Figure X here]</p>
        <p class="citation">Source: Author et al. (Year), Figure X</p>
-       <p class="instruction">다운로드: DOI_URL → Figure X 클릭 → 이미지 저장</p>
+       <p class="instruction">Download: DOI_URL -> click Figure X -> save image</p>
      </div>
      ```
-   - Speaker notes에 figure 다운로드 방법 상세 안내
+   - Provide detailed figure download instructions in speaker notes
 
-3. **Figure Caption PPT 삽입 모범 사례:**
+3. **Figure Caption PPT insertion best practices:**
 
-   1. **Caption 위치**: Figure 바로 아래 (Inches(0.06) 여백), 캡션 박스 높이 Inches(0.75)
-   2. **Caption 폰트**: **9.5pt**, 이탤릭, MID_GRAY(`#888888`) 색상
-   3. **Caption 내용**: 논문 원본 캡션 전체 (축약 금지) + 출처 표기
-   4. **출처 형식**: 캡션 마지막 줄 `(Author et al., Journal Year)` — 이 줄은 bold + DARK_GRAY
-   5. **줄 나누기**: 캡션 텍스트를 `\n`으로 분리 후 line별 paragraph로 추가
-   6. **정렬**: LEFT 정렬 (CENTER보다 가독성 우수)
+   1. **Caption position**: Directly below figure (Inches(0.06) margin), caption box height Inches(0.75)
+   2. **Caption font**: **9.5pt**, italic, MID_GRAY (`#888888`) color
+   3. **Caption content**: Full original paper caption (no abbreviation) + source attribution
+   4. **Source format**: Last line of caption `(Author et al., Journal Year)` -- this line is bold + DARK_GRAY
+   5. **Line breaks**: Split caption text by `\n` and add as separate paragraphs per line
+   6. **Alignment**: LEFT alignment (better readability than CENTER)
 
-   **예시 캡션 구현:**
+   **Example caption implementation:**
    ```python
    CAPTION_H = Inches(0.75)
    cap_top = fig_top + fig_h + Inches(0.06)
@@ -244,17 +250,17 @@ Use web_search and web_fetch tools to search academic literature:
        run.font.size = Pt(9.5)
        run.font.italic = True
        run.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
-       if "et al." in line:          # 출처 줄은 bold + 진한 색
+       if "et al." in line:          # source line: bold + dark color
            run.font.bold = True
            run.font.color.rgb = RGBColor(0x33, 0x33, 0x33)
        run.font.name = "Arial"
    ```
 
-4. **Figure attribution (필수)**:
-   - 모든 figure에 출처 표기: "(Figure X from [ref_num])"
-   - 원본 캡션 완전 포함
-   - Open Access가 아닌 경우 "Adapted from" 또는 "Reprinted with permission" 표기
-   - Speaker notes에 저작권 정보 기록
+4. **Figure attribution (required)**:
+   - Source attribution for all figures: "(Figure X from [ref_num])"
+   - Include complete original caption
+   - If not Open Access, note "Adapted from" or "Reprinted with permission"
+   - Record copyright information in speaker notes
 
 5. **Organize content by section**:
    - **Introduction**: Background, motivation, research gap with in-text citations [1,2]
@@ -298,78 +304,78 @@ Use web_search and web_fetch tools to search academic literature:
 
 ### Step 2.5: Slide Language & Academic Notation Rules
 
-#### 슬라이드 언어 규칙 (MANDATORY)
+#### Slide Language Rules (MANDATORY)
 
-- **슬라이드 본문**: 반드시 **영어**로 작성. 한글 사용 금지.
-  - 제목, 불릿 포인트, 캡션, 레이블, References 모두 영어
-- **Speaker Notes**: 반드시 **한국어**로 작성. 발표자 편의를 위해 한국어 대본 형태.
-- 이 규칙은 모든 Journal Club 및 연구 발표 PPT에 적용됨.
+- **Slide body**: Must be written in **English**. No Korean text.
+  - Title, bullet points, captions, labels, References all in English
+- **Speaker Notes**: Must be written in **Korean**. Korean script format for presenter convenience.
+- This rule applies to all Journal Club and research presentation PPTs.
 
-#### 학술 표기 규칙 (Academic Notation Enforcement)
+#### Academic Notation Rules (Academic Notation Enforcement)
 
-콘텐츠를 슬라이드에 배치하기 전에, 아래 학술 표기 규칙을 반드시 적용:
+Before placing content on slides, always apply the following academic notation rules:
 
-#### 이탤릭체 규칙
-- **유전자명**: 종에 따라 구분
-  - 인간 유전자: 이탤릭 + 전체 대문자 → *BRCA1*, *TP53*
-  - 마우스 유전자: 이탤릭 + 첫글자만 대문자 → *Brca1*, *Tp53*
-  - 단백질: 이탤릭 아님 → BRCA1 (protein), Brca1 (mouse protein)
-- **학명**: 항상 이탤릭 → *Escherichia coli*, 이후 축약 *E. coli*
-- **라틴어**: *in vitro*, *in vivo*, *in situ*, *de novo*, *et al.* — 이탤릭 처리
-- HTML 구현: `<em>` 또는 `<i>` 태그 사용
+#### Italic Rules
+- **Gene names**: Distinguish by species
+  - Human genes: italic + all caps -> *BRCA1*, *TP53*
+  - Mouse genes: italic + first letter capitalized -> *Brca1*, *Tp53*
+  - Proteins: not italic -> BRCA1 (protein), Brca1 (mouse protein)
+- **Species names**: always italic -> *Escherichia coli*, abbreviated as *E. coli*
+- **Latin terms**: *in vitro*, *in vivo*, *in situ*, *de novo*, *et al.* -- use italics
+- HTML implementation: use `<em>` or `<i>` tags
 
-#### 화학식 표기
-- **아래첨자** (원자 수): H₂O, CO₂, CH₃OH, C₆H₁₂O₆
-- **위첨자** (이온 전하): Na⁺, Ca²⁺, Fe³⁺, SO₄²⁻, PO₄³⁻
-- HTML 구현: `<sub>`, `<sup>` 태그
-  - 예: `H<sub>2</sub>O`, `Fe<sup>3+</sup>`
-- **반응식**: 기질 → 생성물 (→ 사용, 화살표 유니코드 U+2192)
-- **효소 위치 표기**: EC 번호 포함 (예: EC 5.3.1.5, D-xylose isomerase)
+#### Chemical Formula Notation
+- **Subscripts** (atom counts): H2O, CO2, CH3OH, C6H12O6
+- **Superscripts** (ion charges): Na+, Ca2+, Fe3+, SO42-, PO43-
+- HTML implementation: `<sub>`, `<sup>` tags
+  - Example: `H<sub>2</sub>O`, `Fe<sup>3+</sup>`
+- **Reaction equations**: substrate -> product (use ->, Unicode U+2192)
+- **Enzyme notation**: Include EC number (e.g., EC 5.3.1.5, D-xylose isomerase)
 
-#### 단위 표기
-- SI 단위 준수, 숫자와 단위 사이 공백:
-  - 농도: 5 μM, 10 mM, 0.1 M
-  - 분자량: 45 kDa, 2.5 MDa
-  - 온도: 37 °C (° 앞에 공백)
-  - 부피: 100 μL, 5 mL
-  - 시간: 2 h, 30 min, 10 s
-  - pH: pH 7.4 (pH 이탤릭 아님, 공백 후 숫자)
-- 잘못된 예: `5μM` → 올바른 예: `5 μM`
+#### Unit Notation
+- Follow SI units, space between number and unit:
+  - Concentration: 5 uM, 10 mM, 0.1 M
+  - Molecular weight: 45 kDa, 2.5 MDa
+  - Temperature: 37 degrees C (space before degrees symbol)
+  - Volume: 100 uL, 5 mL
+  - Time: 2 h, 30 min, 10 s
+  - pH: pH 7.4 (pH not italic, space before number)
+- Wrong: `5uM` -> Correct: `5 uM`
 
-#### 통계/수치 표기
-- p-value: *p* < 0.05 (이탤릭 소문자 p)
-- 샘플 수: *n* = 10 (이탤릭 소문자 n)
-- 표준편차: mean ± SD
-- 수율/전환율: 95% yield, 85% conversion
-- Michaelis-Menten 파라미터: K<sub>m</sub>, V<sub>max</sub>, *k*<sub>cat</sub>
+#### Statistics/Numeric Notation
+- p-value: *p* < 0.05 (italic lowercase p)
+- Sample size: *n* = 10 (italic lowercase n)
+- Standard deviation: mean +/- SD
+- Yield/conversion: 95% yield, 85% conversion
+- Michaelis-Menten parameters: K<sub>m</sub>, V<sub>max</sub>, *k*<sub>cat</sub>
 
-#### 약어 규칙
-- 첫 등장 시 반드시 풀어쓰기: "adenosine triphosphate (ATP)"
-- 이후 약어만 사용: "ATP"
-- 슬라이드별로 약어 목록 관리하여 누락 방지
+#### Abbreviation Rules
+- Spell out on first mention: "adenosine triphosphate (ATP)"
+- Use abbreviation only afterward: "ATP"
+- Manage abbreviation list per slide to avoid omissions
 
 ### Step 3: Presentation Generation
 
-#### 출력 파일 규칙 (Output File Convention)
+#### Output File Convention
 
-- **저장 경로**: `C:\Users\Jahyun\OneDrive - 호서대학교\바탕 화면 [Labtop]\Team meeting\Journal Club\`
-- **파일명 형식**: `YYMMDD_Journal Club Presentation.pptx` (예: `260308_Journal Club Presentation.pptx`)
+- **Save path**: `C:\Users\Jahyun\OneDrive - Hoseo University\Desktop [Labtop]\Team meeting\Journal Club\`
+- **Filename format**: `YYMMDD_Journal Club Presentation.pptx` (e.g., `260308_Journal Club Presentation.pptx`)
   ```python
   import datetime, os
-  JC_DIR = r"C:\Users\Jahyun\OneDrive - 호서대학교\바탕 화면 [Labtop]\Team meeting\Journal Club"
+  JC_DIR = r"C:\Users\Jahyun\OneDrive - Hoseo University\Desktop [Labtop]\Team meeting\Journal Club"
   DATE_STR = datetime.date.today().strftime("%y%m%d")
   out_path = os.path.join(JC_DIR, f"{DATE_STR}_Journal Club Presentation.pptx")
   ```
-- 발표 날짜가 오늘과 다를 경우 `DATE_STR`을 해당 날짜로 직접 지정 (예: `DATE_STR = "260315"`)
+- If presentation date differs from today, set `DATE_STR` directly (e.g., `DATE_STR = "260315"`)
 
-#### 줄간격 규칙 (Line Spacing — MANDATORY)
+#### Line Spacing Rules (MANDATORY)
 
-**반드시 모든 paragraph에 `set_line_spacing()` 호출 필수. 미적용 시 PowerPoint 기본값(1.0x)으로 렌더링되어 빽빽해 보임.**
+**Must call `set_line_spacing()` on every paragraph. Without this, PowerPoint renders with default (1.0x) and text looks cramped.**
 
-**⚠️ CRITICAL: `disable_autofit()` 필수 적용**
+**CRITICAL: `disable_autofit()` must be applied**
 
-PowerPoint는 `spAutoFit`(자동 맞춤)이 활성화된 텍스트박스에서 줄간격 설정을 무시합니다.
-`set_line_spacing()`만으로는 부족하며, 반드시 `disable_autofit()`을 함께 호출해야 1.5x 줄간격이 실제로 적용됩니다.
+PowerPoint ignores line spacing settings in textboxes where `spAutoFit` (auto-fit) is active.
+`set_line_spacing()` alone is insufficient; `disable_autofit()` must also be called for 1.5x line spacing to actually apply.
 
 ```python
 def disable_autofit(text_frame):
@@ -384,20 +390,20 @@ def disable_autofit(text_frame):
         etree.SubElement(bodyPr, _qn('a:noAutofit'))
 ```
 
-**적용 순서** (모든 텍스트박스/불릿 body에 공통):
-1. `disable_autofit(tf)` — 자동 맞춤 해제
-2. `set_line_spacing(paragraph, 1.5)` — 줄간격 설정
+**Application order** (common to all textboxes/bullet bodies):
+1. `disable_autofit(tf)` -- disable auto-fit
+2. `set_line_spacing(paragraph, 1.5)` -- set line spacing
 
-`add_bullet_body`, `add_textbox`, `add_multiline_textbox` 등 텍스트를 추가하는 모든 헬퍼 함수에서 `disable_autofit(tf)`를 호출할 것.
+Call `disable_autofit(tf)` in all helper functions that add text such as `add_bullet_body`, `add_textbox`, `add_multiline_textbox`.
 
-| 텍스트 유형 | 줄간격 | 적용 함수 |
+| Text type | Line spacing | Applied function |
 |------------|--------|----------|
-| 본문 불릿 (add_bullet_body) | **1.5x** | `line_spacing=1.5` (기본값) |
-| 일반 텍스트박스 (add_textbox) | **1.5x** | italic=False이면 자동 적용 |
-| 캡션/이탤릭/출처 텍스트 | **1.0x** | italic=True이면 자동 적용 |
-| References 슬라이드 | **1.0~1.2x** | `line_spacing=1.0` 또는 `1.2` 명시 |
+| Body bullets (add_bullet_body) | **1.5x** | `line_spacing=1.5` (default) |
+| General textbox (add_textbox) | **1.5x** | auto-applied when italic=False |
+| Caption/italic/source text | **1.0x** | auto-applied when italic=True |
+| References slide | **1.0-1.2x** | specify `line_spacing=1.0` or `1.2` |
 
-**`set_line_spacing()` 헬퍼 (필수 포함)**:
+**`set_line_spacing()` helper (must include)**:
 ```python
 def set_line_spacing(paragraph, spacing):
     """Set paragraph line spacing using python-pptx API.
@@ -405,10 +411,10 @@ def set_line_spacing(paragraph, spacing):
     paragraph.line_spacing = spacing
 ```
 
-> **⚠️ XML 직접 조작 (`spcPct val=...`) 방식 사용 금지.** PowerPoint UI에서 인식 못하는 경우 발생.
-> 반드시 `paragraph.line_spacing = spacing` (python-pptx 내장 API) 사용할 것.
+> **Do NOT use direct XML manipulation (`spcPct val=...`).** This may not be recognized by the PowerPoint UI.
+> Always use `paragraph.line_spacing = spacing` (python-pptx built-in API).
 
-`add_textbox` 줄간격 자동 적용 패턴:
+`add_textbox` line spacing auto-apply pattern:
 ```python
 def add_textbox(..., italic=False, line_spacing=None):
     ...
@@ -417,40 +423,40 @@ def add_textbox(..., italic=False, line_spacing=None):
     set_line_spacing(p, line_spacing)
 ```
 
-#### python-pptx 폰트 크기 기준표 (13.33" × 7.5" 와이드스크린)
+#### python-pptx Font Size Reference Table (13.33" x 7.5" widescreen)
 
-| 요소 | 폰트 크기 | 스타일 | 색상 |
+| Element | Font size | Style | Color |
 |------|-----------|--------|------|
-| 콘텐츠 슬라이드 헤더 | **Pt(26)** | bold | WHITE (DARK_BLUE 배경) |
-| 피겨 슬라이드 헤더 | **Pt(26)** | bold | WHITE (DARK_BLUE 배경) |
-| 섹션 소제목 (box 내) | **Pt(18)** | bold | ORANGE / MID_BLUE |
-| 피겨 슬라이드 소제목 | **Pt(14)** | bold + italic | MID_BLUE |
-| 본문 불릿 (주요 슬라이드) | **Pt(16)** | regular | DARK_GRAY |
-| 키포인트 불릿 (피겨 슬라이드) | **Pt(14)** | regular | DARK_GRAY |
-| 테이블 헤더 | **Pt(12)** | bold | WHITE (DARK_BLUE 배경) |
-| 테이블 셀 | **Pt(12)** | regular | DARK_GRAY |
-| 피겨 캡션 | **Pt(9.5)** | italic | MID_GRAY(`#888888`) |
-| 푸터 텍스트 | **Pt(9–10)** | regular | LIGHT_GRAY |
-| 슬라이드 조건/주석 | **Pt(12)** | regular | MID_BLUE |
+| Content slide header | **Pt(26)** | bold | WHITE (DARK_BLUE background) |
+| Figure slide header | **Pt(26)** | bold | WHITE (DARK_BLUE background) |
+| Section subtitle (in box) | **Pt(18)** | bold | ORANGE / MID_BLUE |
+| Figure slide subtitle | **Pt(14)** | bold + italic | MID_BLUE |
+| Body bullets (main slides) | **Pt(16)** | regular | DARK_GRAY |
+| Key point bullets (figure slides) | **Pt(14)** | regular | DARK_GRAY |
+| Table header | **Pt(12)** | bold | WHITE (DARK_BLUE background) |
+| Table cell | **Pt(12)** | regular | DARK_GRAY |
+| Figure caption | **Pt(9.5)** | italic | MID_GRAY (`#888888`) |
+| Footer text | **Pt(9-10)** | regular | LIGHT_GRAY |
+| Slide conditions/annotations | **Pt(12)** | regular | MID_BLUE |
 
-> **헤더 바 높이**: Inches(1.1), margin_left Inches(0.4), margin_top Inches(0.12)
-> **피겨 슬라이드 소제목 위치**: top Inches(1.15), height Inches(0.5)
-> **키포인트 시작 위치**: top Inches(1.7), height Inches(1.3) (3개 불릿 기준)
+> **Header bar height**: Inches(1.1), margin_left Inches(0.4), margin_top Inches(0.12)
+> **Figure slide subtitle position**: top Inches(1.15), height Inches(0.5)
+> **Key point start position**: top Inches(1.7), height Inches(1.3) (for 3 bullets)
 
-#### 피겨 전용 슬라이드 레이아웃 템플릿
+#### Figure-dedicated Slide Layout Template
 
-논문 Figure를 별도 슬라이드에 배치할 때 아래 레이아웃을 사용:
+Use the following layout when placing paper figures on dedicated slides:
 
 ```python
 def make_figure_slide(prs, title, subtitle, key_points, fig_path, caption_text):
     """
-    피겨 전용 슬라이드 레이아웃 (13.33" × 7.5"):
-      0.00" ─ DARK_BLUE 헤더 바 (1.1") ── 제목 Pt(26) WHITE bold
-      1.15" ─ 소제목 (0.5") ──────────── Pt(14) MID_BLUE bold italic
-      1.70" ─ 키포인트 (1.3") ─────────── ▸ 불릿 3개 Pt(14) DARK_GRAY
-      3.10" ─ 피겨 이미지 (가변) ────────── 중앙 정렬, 비율 유지
-      fig_top+fig_h+0.06" ─ 캡션 (0.75") ─ Pt(9.5) italic MID_GRAY
-      7.12" ─ 푸터 (0.38") ──────────────── Pt(9) LIGHT_GRAY
+    Figure-dedicated slide layout (13.33" x 7.5"):
+      0.00" -- DARK_BLUE header bar (1.1") -- title Pt(26) WHITE bold
+      1.15" -- subtitle (0.5") ------------ Pt(14) MID_BLUE bold italic
+      1.70" -- key points (1.3") ---------- bullet 3 items Pt(14) DARK_GRAY
+      3.10" -- figure image (variable) ---- center-aligned, maintain ratio
+      fig_top+fig_h+0.06" -- caption (0.75") -- Pt(9.5) italic MID_GRAY
+      7.12" -- footer (0.38") ------------- Pt(9) LIGHT_GRAY
     """
     DARK_BLUE = RGBColor(0x1A, 0x35, 0x5E)
     MID_BLUE  = RGBColor(0x2E, 0x5E, 0x9B)
@@ -463,7 +469,7 @@ def make_figure_slide(prs, title, subtitle, key_points, fig_path, caption_text):
     sl = prs.slides.add_slide(prs.slide_layouts[6])  # blank
     sl.background.fill.solid(); sl.background.fill.fore_color.rgb = WHITE
 
-    # 1. 헤더 바
+    # 1. Header bar
     bar = sl.shapes.add_shape(1, Inches(0), Inches(0), W, Inches(1.1))
     bar.fill.solid(); bar.fill.fore_color.rgb = DARK_BLUE
     bar.line.fill.background()
@@ -474,7 +480,7 @@ def make_figure_slide(prs, title, subtitle, key_points, fig_path, caption_text):
     run.font.size = Pt(26); run.font.bold = True
     run.font.color.rgb = WHITE; run.font.name = "Arial"
 
-    # 2. 소제목
+    # 2. Subtitle
     txb = sl.shapes.add_textbox(Inches(0.4), Inches(1.15), W - Inches(0.8), Inches(0.5))
     txb.text_frame.word_wrap = True
     p2 = txb.text_frame.paragraphs[0]; p2.alignment = PP_ALIGN.LEFT
@@ -482,7 +488,7 @@ def make_figure_slide(prs, title, subtitle, key_points, fig_path, caption_text):
     run2.font.size = Pt(14); run2.font.bold = True; run2.font.italic = True
     run2.font.color.rgb = MID_BLUE; run2.font.name = "Arial"
 
-    # 3. 키포인트
+    # 3. Key points
     kp_box = sl.shapes.add_textbox(Inches(0.4), Inches(1.7), W - Inches(0.8), Inches(1.3))
     kp_box.text_frame.word_wrap = True
     first = True
@@ -490,10 +496,10 @@ def make_figure_slide(prs, title, subtitle, key_points, fig_path, caption_text):
         p3 = kp_box.text_frame.paragraphs[0] if first else kp_box.text_frame.add_paragraph()
         first = False
         p3.space_before = Pt(4)
-        run3 = p3.add_run(); run3.text = "  ▸  " + kp
+        run3 = p3.add_run(); run3.text = "  *  " + kp
         run3.font.size = Pt(14); run3.font.color.rgb = DARK_GRAY; run3.font.name = "Arial"
 
-    # 4. 피겨 삽입 (비율 유지 스케일링)
+    # 4. Figure insertion (maintain aspect ratio)
     from PIL import Image as PILImage
     with PILImage.open(fig_path) as img:
         orig_w, orig_h = img.size
@@ -506,7 +512,7 @@ def make_figure_slide(prs, title, subtitle, key_points, fig_path, caption_text):
     fig_top  = Inches(3.1) + (avail_h - fig_h) / 2
     sl.shapes.add_picture(fig_path, fig_left, fig_top, fig_w, fig_h)
 
-    # 5. 캡션
+    # 5. Caption
     cap_box = sl.shapes.add_textbox(
         Inches(0.3), fig_top + fig_h + Inches(0.06),
         W - Inches(0.6), CAPTION_H)
@@ -526,26 +532,26 @@ def make_figure_slide(prs, title, subtitle, key_points, fig_path, caption_text):
 
 
 def insert_slide_at(prs, new_slide, position):
-    """prs의 position 인덱스 위치에 new_slide를 삽입"""
+    """Insert new_slide at position index in prs"""
     slides = prs.slides._sldIdLst
     new_elem = slides[-1]
     slides.remove(new_elem)
     slides.insert(position, new_elem)
 ```
 
-#### 후처리 스크립트 패턴 (Post-processing Workflow)
+#### Post-processing Script Pattern (Post-processing Workflow)
 
-콘텐츠 생성과 피겨 삽입, 노트 작성을 분리하면 유지보수가 쉽다:
+Separating content creation, figure insertion, and note writing makes maintenance easier:
 
 ```
-1. make_ppt.py       → 11개 콘텐츠 슬라이드 생성 (베이스 PPTX)
-2. fix_figures.py    → 피겨 전용 슬라이드 삽입 (베이스 → v2, 15개 슬라이드)
-3. update_notes.py   → 슬라이드 노트 전면 업데이트 (v2 인플레이스 수정)
+1. make_ppt.py       -> Generate 11 content slides (base PPTX)
+2. fix_figures.py    -> Insert figure-dedicated slides (base -> v2, 15 slides)
+3. update_notes.py   -> Full slide note update (v2 in-place modification)
 ```
 
-각 스크립트는 독립적으로 실행 가능하며, 노트만 재작성하거나 피겨만 교체하는 작업이 용이함.
+Each script can run independently, making it easy to rewrite only notes or replace only figures.
 
-> **Windows 인코딩 주의**: 콘솔 출력에 한글/특수문자 사용 시 반드시 첫 줄에 추가:
+> **Windows encoding note**: When using Korean/special characters in console output, add at first line:
 > ```python
 > import sys; sys.stdout.reconfigure(encoding='utf-8')
 > ```
@@ -588,20 +594,20 @@ def insert_slide_at(prs, new_slide, position):
    - Include figures with complete original captions
    - Add reference at end of caption: "(Figure 2 from [3])"
 
-   **학술 표기 적용 예시 (Step 2.5 규칙 반영)**:
+   **Academic notation application examples (applying Step 2.5 rules)**:
    ```html
-   <!-- 화학식 + 학명 -->
-   <p>D-glucose를 <em>E. coli</em> 유래 xylose isomerase (EC 5.3.1.5)로
-   D-fructose로 전환 (K<sub>m</sub> = 15 mM, <em>k</em><sub>cat</sub> = 120 s<sup>−1</sup>)</p>
+   <!-- Chemical formula + species name -->
+   <p>D-glucose converted to D-fructose by <em>E. coli</em>-derived xylose isomerase (EC 5.3.1.5)
+   (K<sub>m</sub> = 15 mM, <em>k</em><sub>cat</sub> = 120 s<sup>-1</sup>)</p>
 
-   <!-- 유전자/단백질 구분 -->
-   <p><em>xylA</em> 유전자가 코딩하는 XylA 단백질의 활성을 측정</p>
+   <!-- Gene/protein distinction -->
+   <p>Activity of XylA protein encoded by the <em>xylA</em> gene was measured</p>
 
-   <!-- 통계 표기 -->
-   <p>수율 85 ± 3% (<em>n</em> = 3, <em>p</em> &lt; 0.01)</p>
+   <!-- Statistics notation -->
+   <p>Yield 85 +/- 3% (<em>n</em> = 3, <em>p</em> &lt; 0.01)</p>
 
-   <!-- 단위 (숫자와 단위 사이 공백) -->
-   <p>반응 조건: 50 mM Tris-HCl (pH 7.5), 37 °C, 2 h</p>
+   <!-- Units (space between number and unit) -->
+   <p>Reaction conditions: 50 mM Tris-HCl (pH 7.5), 37 degrees C, 2 h</p>
    ```
 
 4. **Create schematic diagrams for each section**:
@@ -623,80 +629,80 @@ def insert_slide_at(prs, new_slide, position):
 
    **For Title Slide**:
    ```
-   [인사 및 소개]
-   - 논문 제목, 저자, 저널 정보
-   - 논문의 중요성 및 선정 이유
-   - 발표 순서 개요
+   [Greeting and introduction]
+   - Paper title, authors, journal information
+   - Importance of paper and reason for selection
+   - Overview of presentation order
    ```
 
    **For Content Slides**:
    ```
-   [슬라이드 주제]
-   - 핵심 포인트 상세 설명
-   - 배경 지식 및 맥락
-   - 발표 시 강조할 내용
+   [Slide topic]
+   - Detailed explanation of key points
+   - Background knowledge and context
+   - Points to emphasize during presentation
 
-   [출처]
+   [Sources]
    - [1] Kim et al. (2024), DOI: 10.1038/xxxxx
-     → Figure 2B (caption: "...")
+     -> Figure 2B (caption: "...")
    - [3] Lee et al. (2023), DOI: 10.1016/xxxxx
-     → Figure 1A (caption: "...")
+     -> Figure 1A (caption: "...")
    ```
 
    **For Discussion/Conclusion Slides**:
    ```
-   [토론 포인트]
-   - 각 질문에 대한 답변 가이드
-   - 예상 질문 및 대응
-   - 개인적 의견/비평 (강점, 약점, 한계)
+   [Discussion points]
+   - Answer guide for each question
+   - Anticipated questions and responses
+   - Personal opinion/critique (strengths, weaknesses, limitations)
    ```
 
    **Speaker Notes Content Guidelines**:
-   - 한국어로 작성 (발표자 편의)
-   - 슬라이드당 **400–800자** 분량 (너무 짧으면 발표 중 막힘)
-   - 첫 줄에 `【슬라이드 제목 — 섹션 설명】` 형식의 헤더 추가
-   - 발표 시 말할 내용을 대본처럼 작성
-   - 전문 용어 설명 포함
-   - 청중 예상 질문과 답변 준비
+   - Written in Korean (for presenter convenience)
+   - **400-800 characters** per slide (too short causes difficulty during presentation)
+   - Add header in `[Slide title -- section description]` format on first line
+   - Write like a script of what to say during presentation
+   - Include technical term explanations
+   - Prepare anticipated audience questions and answers
 
-   **권장 노트 구조 (피겨 슬라이드):**
+   **Recommended note structure (figure slides):**
    ```
-   【Figure N — 그림 제목】
+   [Figure N -- figure title]
 
-   (a) 패널 설명:
-     • 핵심 내용 1
-     • 핵심 내용 2
+   (a) Panel description:
+     - Key point 1
+     - Key point 2
 
-   (b) 패널 설명:
-     • 결과 수치 (예: 79±5% yield, 95% ee)
-     • 비교 포인트
+   (b) Panel description:
+     - Result values (e.g., 79+/-5% yield, 95% ee)
+     - Comparison points
 
-   질문 포인트: '예상 질문?' → 답변 가이드
-   ```
-
-   **권장 노트 구조 (콘텐츠 슬라이드):**
-   ```
-   【슬라이드 N — 섹션 이름】
-
-   [핵심 내용]
-     • 첫 번째 포인트: 상세 설명
-     • 두 번째 포인트: 배경 지식
-
-   [실험/방법 조건]
-     • 조건 1, 조건 2
-
-   Note: 강조 포인트 또는 청중이 놓치기 쉬운 내용
+   Question point: 'Anticipated question?' -> Answer guide
    ```
 
-   **update_notes.py 패턴** — 노트를 별도 스크립트로 일괄 업데이트:
+   **Recommended note structure (content slides):**
+   ```
+   [Slide N -- section name]
+
+   [Key content]
+     - First point: detailed explanation
+     - Second point: background knowledge
+
+   [Experiment/method conditions]
+     - Condition 1, Condition 2
+
+   Note: Points to emphasize or content audiences may miss
+   ```
+
+   **update_notes.py pattern** -- batch-update notes via separate script:
    ```python
    import sys; sys.stdout.reconfigure(encoding='utf-8')
    from pptx import Presentation
 
    NOTES = {
-       1: "【타이틀 슬라이드 — 발표 오프닝】\n\n...",
-       2: "【Figure 1 — 연구 배경】\n\n(a) ...\n(b) ...",
-       # ...슬라이드 번호(1-based): 노트 텍스트
+       1: "[Title slide -- presentation opening]\n\n...",
+       2: "[Figure 1 -- research background]\n\n(a) ...\n(b) ...",
+       # ...slide number (1-based): note text
    }
 
    prs = Presentation("presentation.pptx")
@@ -771,25 +777,25 @@ def insert_slide_at(prs, new_slide, position):
    - Final slide: summary and closing remarks
 
 5. **Academic notation validation**:
-   - 유전자명/학명에 이탤릭 적용 확인 (`<em>` 또는 `<i>` 태그)
-   - 화학식의 subscript/superscript 정확성 (`<sub>`, `<sup>`)
-   - 단위와 숫자 사이 공백 확인 (5 μM, not 5μM)
-   - 약어 첫 등장 시 풀어쓰기 확인
-   - 효소명에 EC 번호 포함 확인
-   - K<sub>m</sub>, V<sub>max</sub> 등 kinetic 파라미터 표기 정확성
-   - *p*-value, *n* 등 통계 기호 이탤릭 확인
-   - Figure 출처 표기 완전성 (모든 외부 figure에 attribution 존재)
+   - Verify italic applied to gene names/species names (`<em>` or `<i>` tags)
+   - Verify subscript/superscript accuracy for chemical formulas (`<sub>`, `<sup>`)
+   - Verify space between unit and number (5 uM, not 5uM)
+   - Verify abbreviations spelled out on first mention
+   - Verify EC number included in enzyme names
+   - Verify kinetic parameter notation accuracy: K<sub>m</sub>, V<sub>max</sub>
+   - Verify italic for statistical symbols like *p*-value, *n*
+   - Verify completeness of figure source attribution (attribution exists for all external figures)
 
-### Step 5: Presentation Review (PPT 검토)
+### Step 5: Presentation Review (PPT Review)
 
-생성된 PPT 파일을 검토하여 학술 표기, 레이아웃, 인용 정확성을 점검한다.
-사용자가 기존 PPT를 검토 요청하는 경우에도 이 단계를 독립적으로 실행할 수 있다.
+Review the generated PPT file to check academic notation, layout, and citation accuracy.
+This step can also be run independently when a user requests review of an existing PPT.
 
-#### 5-1. PPT 열기 (2가지 방법)
+#### 5-1. Open PPT (2 methods)
 
-**방법 A: python-pptx 프로그래밍 분석 (로컬 파일 — 권장)**
+**Method A: python-pptx programmatic analysis (local file -- recommended)**
 
-로컬 PPT 파일을 python-pptx로 직접 분석. 브라우저 불필요, 텍스트 기반 정밀 검사에 최적.
+Directly analyze local PPT file with python-pptx. No browser required, optimal for text-based precision inspection.
 
 ```python
 from pptx import Presentation
@@ -803,337 +809,337 @@ for i, slide in enumerate(prs.slides):
                 for run in para.runs:
                     text = run.text
                     font = run.font
-                    # 학술 표기 검증:
-                    # - 이탤릭 여부: font.italic
-                    # - 아래첨자: font.subscript (화학식 H2O 등)
-                    # - 위첨자: font.superscript (이온 전하 등)
-                    # - 폰트: font.name (Arial 확인)
-                    # - 크기: font.size
+                    # Verify academic notation:
+                    # - Italic: font.italic
+                    # - Subscript: font.subscript (chemical formulas H2O, etc.)
+                    # - Superscript: font.superscript (ion charges, etc.)
+                    # - Font: font.name (verify Arial)
+                    # - Size: font.size
 ```
 
-검사 항목:
-- 유전자명/학명에 `font.italic = True` 적용 여부
-- 화학식에 `font.subscript`/`font.superscript` 적용 여부
-- 숫자와 단위 사이 공백 (정규식 `r'\d[μmMkK]'` 매칭)
-- 폰트가 Arial인지 확인
-- 슬라이드당 텍스트 양 (40-50 단어 초과 여부)
+Inspection items:
+- Verify `font.italic = True` applied to gene names/species names
+- Verify `font.subscript`/`font.superscript` applied to chemical formulas
+- Space between numbers and units (regex `r'\d[umMkK]'` matching)
+- Verify font is Arial
+- Text quantity per slide (whether exceeding 40-50 words)
 
-**방법 B: 호서대 OneDrive + PowerPoint Online (시각적 검토)**
+**Method B: Hoseo University OneDrive + PowerPoint Online (visual review)**
 
-OneDrive에 동기화된 PPT 파일을 PowerPoint Online에서 열어 시각적으로 검토.
-호서대 OneDrive는 브라우저에 이미 로그인되어 있어 별도 인증 불필요.
+Open PPT file synced to OneDrive in PowerPoint Online for visual review.
+Hoseo University OneDrive is already logged in the browser, no separate authentication needed.
 
 ```
-1. tabs_context_mcp → 탭 ID 확인 (없으면 createIfEmpty=true)
-2. navigate(url="https://visionhoseo-my.sharepoint.com/personal/20141204_365_hoseo_edu/Documents/", tabId=탭ID)
-3. OneDrive 폴더 탐색 → PPT 파일 클릭 → PowerPoint Online 자동 열림
-4. 슬라이드 패널에서 클릭으로 슬라이드 이동
-5. computer(action="screenshot", tabId=탭ID) → 슬라이드 캡처
-6. computer(action="zoom", region=[x0,y0,x1,y1], tabId=탭ID) → 세부 영역 확대
+1. tabs_context_mcp -> confirm tab ID (createIfEmpty=true if no tab)
+2. navigate(url="https://visionhoseo-my.sharepoint.com/personal/20141204_365_hoseo_edu/Documents/", tabId=tabID)
+3. Browse OneDrive folder -> click PPT file -> PowerPoint Online opens automatically
+4. Navigate slides by clicking in slide panel
+5. computer(action="screenshot", tabId=tabID) -> capture slide
+6. computer(action="zoom", region=[x0,y0,x1,y1], tabId=tabID) -> zoom detail area
 ```
 
-- OneDrive 로컬 경로: `C:\Users\Jahyun\OneDrive - 호서대학교\`
-- 이 폴더에 PPT를 넣으면 자동으로 OneDrive 웹에 동기화됨
-- PPT 클릭 시 PowerPoint Online이 자동으로 열림 (Google Slides 업로드 불필요)
+- OneDrive local path: `C:\Users\Jahyun\OneDrive - Hoseo University\`
+- PPT files placed in this folder sync automatically to OneDrive web
+- Clicking PPT opens PowerPoint Online automatically (no Google Slides upload needed)
 
-**방법 선택 기준**:
-- 텍스트/표기 오류 정밀 분석 → **방법 A** (python-pptx)
-- 레이아웃/Figure 렌더링 시각 확인 → **방법 B** (OneDrive + PowerPoint Online)
-- 최적: **A + B 병행** — python-pptx로 표기 오류 검출 후, PowerPoint Online으로 시각 확인
+**Method selection criteria**:
+- Precise text/notation error analysis -> **Method A** (python-pptx)
+- Visual layout/figure rendering check -> **Method B** (OneDrive + PowerPoint Online)
+- Optimal: **A + B combined** -- detect notation errors with python-pptx, then visually confirm in PowerPoint Online
 
-#### 5-2. 슬라이드별 검토 체크리스트
+#### 5-2. Per-slide Review Checklist
 
-각 슬라이드 스크린샷을 분석하여 다음 항목을 점검:
+Analyze each slide screenshot and check the following items:
 
-**A. 레이아웃 및 가독성**:
-- [ ] 텍스트가 슬라이드 영역을 벗어나지 않는지 (overflow 확인)
-- [ ] 폰트 크기가 충분히 큰지 (헤더 Pt(26), 본문 불릿 Pt(16), 테이블 Pt(12), 캡션 Pt(9.5))
-- [ ] 여백이 적절한지 (텍스트가 가장자리에 붙어있지 않은지)
-- [ ] 그림과 텍스트 간 겹침이 없는지
-- [ ] 전체적인 시각적 균형과 정렬
+**A. Layout and readability**:
+- [ ] Text does not overflow slide area
+- [ ] Font size is sufficiently large (header Pt(26), body bullets Pt(16), table Pt(12), caption Pt(9.5))
+- [ ] Margins are appropriate (text not touching edges)
+- [ ] No overlap between figures and text
+- [ ] Overall visual balance and alignment
 
-**B. 학술 표기 정확성** (Step 2.5 기준):
-- [ ] 이탤릭체: 유전자명(*xylA*), 학명(*E. coli*), 라틴어(*in vitro*)
-- [ ] 화학식: 아래첨자/위첨자 (H₂O가 H2O로 표시되지 않는지)
-- [ ] 단위: 숫자와 단위 사이 공백 (5 μM, not 5μM)
-- [ ] 통계 기호: *p*, *n* 이탤릭 여부
-- [ ] 효소 kinetic 파라미터: K_m이 K<sub>m</sub>으로 정확히 렌더링되는지
+**B. Academic notation accuracy** (Step 2.5 criteria):
+- [ ] Italics: gene names (*xylA*), species names (*E. coli*), Latin terms (*in vitro*)
+- [ ] Chemical formulas: subscripts/superscripts (H2O not displayed as H2O without subscript)
+- [ ] Units: space between number and unit (5 uM, not 5uM)
+- [ ] Statistical symbols: *p*, *n* italic
+- [ ] Enzyme kinetic parameters: K_m correctly rendered as K<sub>m</sub>
 
-**C. Figure 품질**:
-- [ ] Figure가 실제로 삽입되어 있는지 (placeholder만 남아있지 않은지)
-- [ ] Figure 해상도가 충분한지 (깨지거나 흐릿하지 않은지)
-- [ ] Figure caption이 완전히 표시되는지 (잘림 없는지)
-- [ ] 출처 표기: "(Figure X from [ref_num])" 존재 여부
+**C. Figure quality**:
+- [ ] Figures are actually inserted (no placeholders remaining)
+- [ ] Figure resolution is sufficient (not pixelated or blurry)
+- [ ] Figure captions are fully displayed (no truncation)
+- [ ] Source attribution: "(Figure X from [ref_num])" exists
 
-**D. 인용 일관성**:
-- [ ] 본문 내 인용 번호 [1,2,3]가 표시되는지
-- [ ] References 슬라이드의 번호와 본문 인용이 일치하는지
-- [ ] DOI가 포함되어 있는지
+**D. Citation consistency**:
+- [ ] In-slide citation numbers [1,2,3] are displayed
+- [ ] References slide numbers match in-text citations
+- [ ] DOIs are included
 
-**E. 전체 흐름**:
-- [ ] 슬라이드 순서가 논리적인지 (Introduction → Methods → Results → Discussion → Conclusion)
-- [ ] 각 섹션 전환이 자연스러운지
-- [ ] 전체 슬라이드 수가 적절한지 (15-30장)
+**E. Overall flow**:
+- [ ] Slide order is logical (Introduction -> Methods -> Results -> Discussion -> Conclusion)
+- [ ] Section transitions are natural
+- [ ] Total slide count is appropriate (15-30 slides)
 
-#### 5-3. 검토 결과 리포트
+#### 5-3. Review Result Report
 
-검토 완료 후 사용자에게 다음 형식으로 결과 보고:
+Report results to user in the following format after review completion:
 
 ```markdown
-## PPT 검토 결과
+## PPT Review Results
 
-### 전체 요약
-- 총 슬라이드: X장
-- 검토 통과: Y항목 / 전체 Z항목
-- 수정 필요: N건
+### Overall Summary
+- Total slides: X
+- Passed review: Y items / Z total items
+- Requires revision: N items
 
-### 슬라이드별 이슈
+### Issues per Slide
 
-**슬라이드 3 (Methods)**:
-- ❌ "H2O" → "H₂O" (아래첨자 누락)
-- ❌ "E. coli" → "*E. coli*" (이탤릭 누락)
-- ⚠️ Figure 1 해상도 낮음 — 원본 재삽입 권장
+**Slide 3 (Methods)**:
+- [FAIL] "H2O" -> "H2O" (subscript missing)
+- [FAIL] "E. coli" -> "*E. coli*" (italic missing)
+- [WARN] Figure 1 resolution low -- recommend re-inserting original
 
-**슬라이드 7 (Results)**:
-- ❌ "5μM" → "5 μM" (단위 공백 누락)
-- ❌ Figure 출처 표기 없음 → "(Figure 2A from [3])" 추가 필요
+**Slide 7 (Results)**:
+- [FAIL] "5uM" -> "5 uM" (unit space missing)
+- [FAIL] No figure source attribution -> add "(Figure 2A from [3])"
 
-**슬라이드 12 (Discussion)**:
-- ✅ 모든 항목 통과
+**Slide 12 (Discussion)**:
+- [OK] All items passed
 
-### 수정 우선순위
-1. 🔴 높음: 학술 표기 오류 (X건) — 발표 신뢰도에 직접 영향
-2. 🟡 중간: Figure 품질/출처 (X건) — 저작권 및 가독성
-3. 🟢 낮음: 레이아웃 미세 조정 (X건) — 선택적 개선
+### Revision Priority
+1. [HIGH] Academic notation errors (X items) -- directly affects presentation credibility
+2. [MEDIUM] Figure quality/attribution (X items) -- copyright and readability
+3. [LOW] Layout fine-tuning (X items) -- optional improvements
 ```
 
-#### 5-4. 자동 수정 제안
+#### 5-4. Automated Correction Suggestions
 
-검토에서 발견된 이슈에 대해 수정 방안 제시:
+Provide correction approaches for issues found during review:
 
-- **학술 표기 오류**: 수정된 텍스트를 구체적으로 제시 (before → after)
-- **Figure 이슈**: 대체 이미지 소스 또는 재캡처 방법 안내
-- **레이아웃 문제**: CSS/HTML 수정 코드 제시 (PPT 재생성 시 반영)
-- **인용 불일치**: 누락된 인용 번호 및 위치 명시
+- **Academic notation errors**: Present corrected text specifically (before -> after)
+- **Figure issues**: Guide on alternative image source or re-capture method
+- **Layout problems**: Provide CSS/HTML correction code (reflected in PPT regeneration)
+- **Citation inconsistency**: Specify missing citation numbers and locations
 
-사용자 승인 시, 이슈를 반영하여 PPT를 재생성하거나 부분 수정 가능.
+Upon user approval, can regenerate PPT or partially revise to reflect issues.
 
-### Step 6: Lab Meeting Presentation Review (랩미팅 발표 검토)
+### Step 6: Lab Meeting Presentation Review
 
-랩미팅 PPT를 종합적으로 검토한다. 그래프/테이블의 정확성, 슬라이드 내용의 과학적 타당성,
-발표 노트의 적합성을 점검하고, 제안사항 및 오류를 보고한다.
-Journal Club PPT 검토(Step 5)와 독립적으로 실행 가능.
+Comprehensively review lab meeting PPT. Check accuracy of graphs/tables, scientific validity of slide content,
+and appropriateness of speaker notes; report suggestions and errors.
+Can be run independently from Journal Club PPT review (Step 5).
 
-#### 6-1. PPT 파일 로드
+#### 6-1. Load PPT File
 
-Step 5-1과 동일한 방법 사용:
-- **방법 A (python-pptx)**: 로컬 파일 프로그래밍 분석 — 텍스트/수치/노트 정밀 검사
-- **방법 B (호서대 OneDrive)**: PowerPoint Online 시각적 검토 — 그래프/레이아웃 확인
-- **최적**: A + B 병행
+Use same method as Step 5-1:
+- **Method A (python-pptx)**: Local file programmatic analysis -- precision inspection of text/numbers/notes
+- **Method B (Hoseo University OneDrive)**: PowerPoint Online visual review -- graph/layout check
+- **Optimal**: A + B combined
 
-랩미팅 PPT 일반 경로:
+General lab meeting PPT path:
 ```
-C:\Users\Jahyun\OneDrive - 호서대학교\바탕 화면 [Labtop]\Team meeting\
-├── research presentation\    ← 연구 발표 PPT
-├── Journal Club\             ← Journal Club PPT (Step 5 대상)
-└── 20XX team meeting.pptx    ← 연간 팀미팅 PPT
-```
-
-#### 6-2. 그래프 및 Figure 검토
-
-**A. 그래프 품질 점검** (PowerPoint Online 시각적 확인):
-```
-각 그래프/차트에 대해:
-1. computer(action="screenshot", tabId=탭ID) → 슬라이드 캡처
-2. computer(action="zoom", region=[x0,y0,x1,y1], tabId=탭ID) → 그래프 영역 확대
-3. 아래 체크리스트 항목 점검
+C:\Users\Jahyun\OneDrive - Hoseo University\Desktop [Labtop]\Team meeting\
++-- research presentation\    <- Research presentation PPTs
++-- Journal Club\             <- Journal Club PPTs (Step 5 target)
++-- 20XX team meeting.pptx    <- Annual team meeting PPT
 ```
 
-- [ ] **축 레이블**: X축, Y축 레이블이 존재하고, 단위가 표기되어 있는지
-  - 올바른 예: "Conversion (%)", "Time (h)", "Concentration (mM)"
-  - 잘못된 예: 축 레이블 없음, 단위 누락
-- [ ] **축 범위**: 데이터에 적합한 범위인지 (불필요한 여백, 잘린 데이터 없는지)
-- [ ] **범례 (Legend)**: 여러 데이터셋이 있을 때 범례가 존재하고 구분 가능한지
-- [ ] **데이터 포인트**: 에러바(error bar)가 있는지, 에러바 유형 명시 (SD, SEM, 95% CI)
-- [ ] **그래프 유형 적합성**: 데이터 특성에 맞는 그래프 유형인지
-  - 시간 경과 → line chart, 비교 → bar chart, 분포 → box plot, 상관관계 → scatter plot
-- [ ] **폰트 크기**: 그래프 내 텍스트가 발표 시 가독 가능한 크기인지 (≥ 14pt 권장)
-- [ ] **색상 구분**: 흑백 출력 시에도 구분 가능한지 (색약 대응)
-- [ ] **Figure 번호/캡션**: 논문 figure 인용 시 출처가 명확한지
+#### 6-2. Graph and Figure Review
 
-**B. 테이블 점검**:
-- [ ] **헤더**: 열/행 헤더가 명확하고 단위가 표기되어 있는지
-- [ ] **정렬**: 숫자는 우측 정렬, 텍스트는 좌측 정렬
-- [ ] **유효 숫자**: 일관된 소수점 자릿수 사용 (예: 모두 소수점 2자리)
-- [ ] **통계 표기**: p-value, n 수 등이 테이블 내 또는 각주에 표기되어 있는지
-- [ ] **강조**: 핵심 결과가 굵은 글씨나 색상으로 강조되어 있는지
-- [ ] **가독성**: 너무 많은 행/열로 인해 읽기 어렵지 않은지 (≤ 8열 권장)
+**A. Graph quality check** (PowerPoint Online visual verification):
+```
+For each graph/chart:
+1. computer(action="screenshot", tabId=tabID) -> capture slide
+2. computer(action="zoom", region=[x0,y0,x1,y1], tabId=tabID) -> zoom graph area
+3. Check checklist items below
+```
 
-**C. 그래프 수치 교차 확인** (python-pptx):
+- [ ] **Axis labels**: X-axis and Y-axis labels exist with units annotated
+  - Correct: "Conversion (%)", "Time (h)", "Concentration (mM)"
+  - Incorrect: missing axis labels, missing units
+- [ ] **Axis range**: Appropriate range for data (no unnecessary whitespace, no clipped data)
+- [ ] **Legend**: When multiple datasets exist, legend is present and distinguishable
+- [ ] **Data points**: Error bars present, error bar type specified (SD, SEM, 95% CI)
+- [ ] **Graph type suitability**: Graph type matches data characteristics
+  - Time course -> line chart, comparison -> bar chart, distribution -> box plot, correlation -> scatter plot
+- [ ] **Font size**: Text within graph is readable during presentation (>= 14pt recommended)
+- [ ] **Color distinction**: Distinguishable even in black-and-white printing (color-blind accessible)
+- [ ] **Figure number/caption**: Source is clear when citing paper figures
+
+**B. Table review**:
+- [ ] **Headers**: Column/row headers are clear with units annotated
+- [ ] **Alignment**: Numbers right-aligned, text left-aligned
+- [ ] **Significant figures**: Consistent decimal places used (e.g., all to 2 decimal places)
+- [ ] **Statistical notation**: p-value, n count etc. noted in table or footnotes
+- [ ] **Emphasis**: Key results highlighted in bold or color
+- [ ] **Readability**: Not difficult to read due to too many rows/columns (<= 8 columns recommended)
+
+**C. Graph value cross-check** (python-pptx):
 ```python
-# 슬라이드 내 텍스트에서 수치 추출
+# Extract numerical values from slide text
 import re
 for slide in prs.slides:
     for shape in slide.shapes:
         if shape.has_text_frame:
             text = shape.text_frame.text
-            # 수율, 전환율 등 핵심 수치 추출
-            numbers = re.findall(r'(\d+\.?\d*)\s*(%|mM|μM|kDa|°C|h|min)', text)
-            # 발표 노트의 수치와 비교
+            # Extract key numbers like yield, conversion rate
+            numbers = re.findall(r'(\d+\.?\d*)\s*(%|mM|uM|kDa|C|h|min)', text)
+            # Compare with values in speaker notes
 ```
-- 슬라이드 본문의 수치와 발표 노트의 수치가 일치하는지 확인
-- 그래프 캡션에 언급된 수치와 본문 설명이 모순되지 않는지 확인
+- Verify numbers in slide body match numbers in speaker notes
+- Verify numbers mentioned in graph captions are not inconsistent with body text descriptions
 
-#### 6-3. 내용 과학적 타당성 점검
+#### 6-3. Scientific Validity Check of Content
 
-**A. 논리적 흐름**:
-- [ ] 연구 목적/가설이 명확하게 제시되어 있는지
-- [ ] 실험 설계가 가설을 검증하기에 적합한지
-- [ ] 결과 해석이 데이터에 기반하는지 (과대 해석 없는지)
-- [ ] 대조군(control) 실험이 포함되어 있는지
-- [ ] 결론이 결과에서 논리적으로 도출되는지
+**A. Logical flow**:
+- [ ] Research objective/hypothesis clearly presented
+- [ ] Experimental design appropriate for validating hypothesis
+- [ ] Result interpretation is data-based (no over-interpretation)
+- [ ] Control experiments included
+- [ ] Conclusion logically derived from results
 
-**B. 실험 조건 명시**:
-- [ ] 반응 조건 (온도, pH, 시간, 농도) 표기 여부
-- [ ] 사용 균주/세포주 명시 여부
-- [ ] 분석 방법 (HPLC, GC-MS, SDS-PAGE 등) 명시 여부
-- [ ] 반복 실험 횟수 (*n*) 명시 여부
+**B. Experimental conditions specified**:
+- [ ] Reaction conditions (temperature, pH, time, concentration) noted
+- [ ] Strain/cell line used specified
+- [ ] Analytical method (HPLC, GC-MS, SDS-PAGE, etc.) specified
+- [ ] Number of replicates (*n*) specified
 
-**C. 기존 문헌과의 비교**:
-- [ ] 자신의 결과를 기존 연구와 비교했는지
-- [ ] 차이점/유사점에 대한 논의가 있는지
-- [ ] 참고 문헌 인용이 적절한지
+**C. Comparison with existing literature**:
+- [ ] Own results compared with existing research
+- [ ] Discussion of differences/similarities present
+- [ ] Literature citations appropriate
 
-**D. 흔한 과학적 오류 체크**:
-- [ ] 상관관계를 인과관계로 해석하지 않았는지
-- [ ] 통계적 유의성 (*p* < 0.05)과 생물학적 의의를 구분했는지
-- [ ] 단일 실험 결과를 일반화하지 않았는지
-- [ ] 음성 결과(negative results)를 적절히 다루었는지
+**D. Common scientific error check**:
+- [ ] Not interpreting correlation as causation
+- [ ] Statistical significance (*p* < 0.05) distinguished from biological significance
+- [ ] Not generalizing single experiment results
+- [ ] Negative results handled appropriately
 
-#### 6-4. 발표 노트 (Speaker Notes) 점검
+#### 6-4. Speaker Notes Review
 
-**A. 노트 존재 여부** (python-pptx):
+**A. Note existence check** (python-pptx):
 ```python
 for i, slide in enumerate(prs.slides):
     notes_slide = slide.notes_slide if slide.has_notes_slide else None
     if notes_slide:
         notes_text = notes_slide.notes_text_frame.text
-        # 노트 내용 분석
+        # Analyze note content
     else:
-        print(f"⚠️ 슬라이드 {i+1}: 발표 노트 없음")
+        print(f"[WARN] Slide {i+1}: No speaker notes")
 ```
 
-**B. 노트 품질 체크리스트**:
-- [ ] **모든 슬라이드에 노트 존재**: 빈 노트 슬라이드 검출
-- [ ] **노트-슬라이드 일치**: 노트 내용이 해당 슬라이드 내용과 관련 있는지
-  - 슬라이드 제목/키워드가 노트에도 등장하는지 교차 확인
-  - 노트가 다른 슬라이드의 내용을 잘못 참조하지 않는지
-- [ ] **수치 일관성**: 노트에서 언급한 수치가 슬라이드 그래프/텍스트와 일치하는지
+**B. Note quality checklist**:
+- [ ] **Notes exist for all slides**: Detect empty note slides
+- [ ] **Note-slide consistency**: Note content is related to corresponding slide content
+  - Cross-check that slide title/keywords also appear in notes
+  - Notes do not incorrectly reference other slide content
+- [ ] **Number consistency**: Numbers mentioned in notes match slide graphs/text
   ```python
-  # 슬라이드 본문 수치 vs 노트 수치 비교
+  # Compare slide body numbers vs note numbers
   slide_numbers = extract_numbers(slide_text)
   notes_numbers = extract_numbers(notes_text)
   mismatches = find_mismatches(slide_numbers, notes_numbers)
   ```
-- [ ] **충분한 분량**: 각 노트가 최소 100자 이상인지 (너무 짧으면 발표 시 어려움)
-- [ ] **발표 어조**: 구어체로 발표하기 적합한지 (논문 문장 그대로 복붙 아닌지)
-- [ ] **예상 질문**: Discussion/Results 슬라이드 노트에 예상 질문과 답변이 준비되어 있는지
+- [ ] **Sufficient length**: Each note at least 100 characters (too short causes difficulties during presentation)
+- [ ] **Presentation tone**: Appropriate for spoken delivery (not paper text pasted directly)
+- [ ] **Anticipated questions**: Discussion/Results slide notes have anticipated questions and answers prepared
 
-**C. 노트 내용 정확성 검증**:
-- 노트에서 주장하는 내용이 슬라이드의 데이터와 모순되지 않는지
-- 노트에서 언급한 문헌 정보 (저자, 연도)가 References와 일치하는지
-- 노트에서 설명하는 메커니즘/방법이 실제 실험과 일치하는지
+**C. Note content accuracy verification**:
+- Claims in notes are not inconsistent with slide data
+- Literature information in notes (author, year) matches References
+- Mechanism/method described in notes matches actual experiment
 
-#### 6-5. 랩미팅 검토 결과 리포트
+#### 6-5. Lab Meeting Review Result Report
 
 ```markdown
-## 랩미팅 PPT 검토 결과
+## Lab Meeting PPT Review Results
 
-### 전체 요약
-- 총 슬라이드: X장
-- 그래프/Figure: Y개 (이슈 N건)
-- 테이블: Z개 (이슈 N건)
-- 발표 노트: 존재 X장 / 누락 Y장
-- 수정 필요: 총 N건
+### Overall Summary
+- Total slides: X
+- Graphs/Figures: Y (N issues)
+- Tables: Z (N issues)
+- Speaker notes: present X / missing Y
+- Total requiring revision: N items
 
-### 1. 그래프/테이블 이슈
+### 1. Graph/Table Issues
 
-**슬라이드 5 (Results - Conversion Graph)**:
-- ❌ Y축 레이블 누락 → "Conversion (%)" 추가 필요
-- ❌ 에러바 없음 → SD 또는 SEM 에러바 추가 권장
-- ⚠️ X축 범위 0-100이나 데이터는 0-50 구간에 집중 → 범위 조정 고려
+**Slide 5 (Results - Conversion Graph)**:
+- [FAIL] Y-axis label missing -> add "Conversion (%)"
+- [FAIL] No error bars -> recommend adding SD or SEM error bars
+- [WARN] X-axis range 0-100 but data concentrated in 0-50 range -> consider adjusting range
 
-**슬라이드 8 (Results - Kinetics Table)**:
-- ❌ K_m 값 소수점 불일치: "15.2 mM" vs "15.23 mM" (같은 테이블 내)
-- ⚠️ 유효숫자 통일 필요
+**Slide 8 (Results - Kinetics Table)**:
+- [FAIL] K_m value decimal inconsistency: "15.2 mM" vs "15.23 mM" (within same table)
+- [WARN] Need to unify significant figures
 
-### 2. 내용 과학적 이슈
+### 2. Scientific Content Issues
 
-**슬라이드 10 (Discussion)**:
-- ⚠️ "전환율이 크게 향상되었다" → 구체적 수치 없이 정성적 표현만 사용
-- ❌ 대조군 결과 미제시 → 비교 근거 불충분
-- 💡 제안: "WT 대비 2.3배 향상 (85% vs 37%)" 형태로 정량적 비교 추가
+**Slide 10 (Discussion)**:
+- [WARN] "Conversion rate was greatly improved" -> only qualitative expression without specific numbers
+- [FAIL] Control result not presented -> insufficient basis for comparison
+- [SUGGEST] Add quantitative comparison like "2.3-fold improvement over WT (85% vs 37%)"
 
-**슬라이드 12 (Conclusion)**:
-- ⚠️ 결론이 Results에서 보여준 데이터 범위를 넘어서는 일반화 포함
-- 💡 제안: "본 조건에서" 등 범위 한정 표현 추가
+**Slide 12 (Conclusion)**:
+- [WARN] Conclusion includes generalization beyond data range shown in Results
+- [SUGGEST] Add range-limiting expressions like "under these conditions"
 
-### 3. 발표 노트 이슈
+### 3. Speaker Notes Issues
 
-**슬라이드 3 (Methods)**:
-- ❌ 발표 노트 없음 → 실험 조건 설명 노트 추가 필요
+**Slide 3 (Methods)**:
+- [FAIL] No speaker notes -> need to add note explaining experimental conditions
 
-**슬라이드 7 (Results)**:
-- ❌ 노트의 수치 "90% 전환율"이 슬라이드 그래프의 "85%"와 불일치
-- ⚠️ 노트가 논문 문장 그대로 복붙 → 구어체로 재작성 권장
+**Slide 7 (Results)**:
+- [FAIL] Note value "90% conversion" inconsistent with slide graph "85%"
+- [WARN] Notes appear to be paper text pasted directly -> recommend rewriting in spoken form
 
-**슬라이드 11 (Discussion)**:
-- ✅ 예상 질문 3개와 답변 준비됨 — 양호
-- 💡 제안: "왜 이 효소를 선택했는지"에 대한 질문도 추가 권장
+**Slide 11 (Discussion)**:
+- [OK] 3 anticipated questions and answers prepared -- acceptable
+- [SUGGEST] Also recommend adding question about "why this enzyme was chosen"
 
-### 4. 종합 제안사항
+### 4. Overall Suggestions
 
-#### 🔴 반드시 수정 (발표 전 필수)
-1. 그래프 축 레이블 누락 (슬라이드 5, 9)
-2. 슬라이드-노트 수치 불일치 (슬라이드 7)
-3. 대조군 데이터 미제시 (슬라이드 10)
+#### [HIGH] Must fix (required before presentation)
+1. Graph axis labels missing (slides 5, 9)
+2. Slide-note number inconsistency (slide 7)
+3. Control data not presented (slide 10)
 
-#### 🟡 수정 권장 (품질 향상)
-4. 에러바 추가 (슬라이드 5, 6, 9)
-5. 정량적 비교 표현 보강 (슬라이드 10, 12)
-6. 발표 노트 없는 슬라이드 보완 (슬라이드 3, 4)
+#### [MEDIUM] Recommended (quality improvement)
+4. Add error bars (slides 5, 6, 9)
+5. Strengthen quantitative comparison expressions (slides 10, 12)
+6. Add notes for slides without notes (slides 3, 4)
 
-#### 🟢 선택적 개선 (시간 여유 시)
-7. 테이블 유효숫자 통일 (슬라이드 8)
-8. 그래프 축 범위 최적화 (슬라이드 5)
-9. 예상 질문 추가 (슬라이드 11)
+#### [LOW] Optional improvements (if time permits)
+7. Unify significant figures in table (slide 8)
+8. Optimize graph axis range (slide 5)
+9. Add anticipated questions (slide 11)
 
-### 5. 발표 준비도 평가
-- 슬라이드 완성도: ★★★☆☆ (3/5)
-- 데이터 신뢰도: ★★★★☆ (4/5)
-- 발표 노트 준비: ★★☆☆☆ (2/5)
-- 예상 질문 대비: ★★★☆☆ (3/5)
-- **종합**: 수정사항 반영 후 발표 가능
+### 5. Presentation Readiness Assessment
+- Slide completeness: 3/5
+- Data reliability: 4/5
+- Speaker notes preparation: 2/5
+- Anticipated question preparation: 3/5
+- **Overall**: Presentable after addressing revision items
 ```
 
-#### 6-6. 자동 수정 지원
+#### 6-6. Automated Correction Support
 
-검토 결과에 기반하여 수정 제안:
+Suggest corrections based on review findings:
 
-- **그래프 이슈**: 축 레이블, 범례 추가 방법 안내 (PowerPoint Online 편집 모드 활용)
-- **수치 불일치**: 정확한 수치를 양쪽 (슬라이드 + 노트)에 통일하여 제시
-- **발표 노트 보완**: 누락된 슬라이드에 대해 노트 초안 자동 생성
+- **Graph issues**: Guide on adding axis labels, legends (using PowerPoint Online edit mode)
+- **Number inconsistency**: Present accurate numbers unified on both sides (slide + notes)
+- **Speaker notes supplement**: Auto-generate note draft for slides without notes
   ```python
-  # python-pptx로 노트 추가/수정
+  # Add/modify notes with python-pptx
   from pptx import Presentation
   prs = Presentation("labmeeting.pptx")
-  slide = prs.slides[2]  # 노트 없는 슬라이드
+  slide = prs.slides[2]  # slide without notes
   notes_slide = slide.notes_slide
-  notes_slide.notes_text_frame.text = "생성된 발표 노트..."
+  notes_slide.notes_text_frame.text = "Generated speaker notes..."
   prs.save("labmeeting_reviewed.pptx")
   ```
-- **과학적 표현 개선**: before → after 형태로 구체적 수정안 제시
-- **예상 질문 생성**: 연구 내용 기반으로 교수/동료가 물어볼 만한 질문 3-5개 자동 생성
+- **Scientific expression improvement**: Present specific correction (before -> after)
+- **Anticipated question generation**: Auto-generate 3-5 questions professors/colleagues might ask based on research content
 
 ## Example Usage
 
@@ -1164,35 +1170,35 @@ for i, slide in enumerate(prs.slides):
 
    **Example - Title Slide Notes**:
    ```
-   [인사 및 소개]
-   안녕하세요. 오늘 발표할 논문은 "Enzyme Cascades for Rare Sugar Biosynthesis"입니다.
+   [Greeting and introduction]
+   Hello. Today I will present the paper "Enzyme Cascades for Rare Sugar Biosynthesis".
 
-   [논문의 중요성]
-   - 희귀당 생산의 새로운 패러다임 제시
-   - 산업적 응용 가능성 높음
+   [Importance of paper]
+   - Presents a new paradigm for rare sugar production
+   - High potential for industrial application
 
-   [발표 순서]
-   Background → Methods → Results → Discussion → Conclusion
+   [Presentation order]
+   Background -> Methods -> Results -> Discussion -> Conclusion
    ```
 
    **Example - Content Slide Notes**:
    ```
-   [효소 캐스케이드 메커니즘]
-   이 슬라이드에서는 3단계 효소 반응의 메커니즘을 설명합니다.
+   [Enzyme cascade mechanism]
+   This slide explains the mechanism of the 3-step enzymatic reaction.
 
-   - 첫 번째 효소 (Isomerase): D-glucose를 D-fructose로 전환
-   - 두 번째 효소 (Epimerase): C3 위치의 입체화학 반전
-   - 세 번째 효소 (Reductase): 케톤기를 알코올로 환원
+   - First enzyme (Isomerase): converts D-glucose to D-fructose
+   - Second enzyme (Epimerase): inverts stereochemistry at C3 position
+   - Third enzyme (Reductase): reduces ketone group to alcohol
 
-   [출처]
+   [Sources]
    - [1] Kim et al. (2024), DOI: 10.1038/xxxxx
-     → Figure 2B (caption: "Enzymatic cascade for L-ribose production...")
+     -> Figure 2B (caption: "Enzymatic cascade for L-ribose production...")
    - [3] Park et al. (2023), DOI: 10.1016/xxxxx
-     → Figure 1A (caption: "Reaction scheme showing...")
+     -> Figure 1A (caption: "Reaction scheme showing...")
 
-   [발표 포인트]
-   - 각 효소의 기질 특이성 강조
-   - 전체 수율 85%의 의미 설명
+   [Presentation points]
+   - Emphasize substrate specificity of each enzyme
+   - Explain the significance of overall yield 85%
    ```
 
 ## Resources

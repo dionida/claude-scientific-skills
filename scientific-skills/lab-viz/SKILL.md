@@ -11,40 +11,40 @@ metadata:
     skill-author: lab-internal
 ---
 
-# Lab-Viz (실험 데이터 시각화 전용 스킬)
+# Lab-Viz (Lab Data Visualization Skill)
 
-## 스킬 선택 기준 (시각화 라우팅)
+## Skill Selection Criteria (Visualization Routing)
 
-| 요청 유형 | 사용 스킬 |
+| Request type | Skill to use |
 |----------|----------|
-| 논문/publication figure, 저널 규격, 멀티패널 | **scientific-visualization** (메타스킬) |
-| HPLC/크로마토그램/키네틱/BO/MC/surface plot | **lab-viz** (이 스킬) |
-| rcParams 세밀 제어, 커스텀 axes 조작 | matplotlib/seaborn 직접 호출 |
+| Publication figure, journal format, multi-panel | **scientific-visualization** (meta-skill) |
+| HPLC/chromatogram/kinetic/BO/MC/surface plot | **lab-viz** (this skill) |
+| Fine rcParams control, custom axes manipulation | Direct matplotlib/seaborn call |
 
-> 이 스킬은 **실험실에서 생성된 데이터의 루틴 시각화 전용**이다.
-> 논문 제출용 publication-quality figure가 필요하면 `scientific-visualization`을 사용할 것.
+> This skill is **exclusively for routine visualization of lab-generated data**.
+> Use `scientific-visualization` for publication-quality figures for paper submission.
 
-실험 데이터 시각화를 위한 통합 스킬. Haiku 에이전트로 저비용 처리.
+Unified skill for lab data visualization. Low-cost processing via Haiku agent.
 
-## 모드 판별
+## Mode Detection
 
-| 진입 조건 | 모드 |
+| Entry condition | Mode |
 |----------|------|
-| scatter / bar / line / 추세선 / 일반 | **A: 범용 시각화** |
-| HPLC / 크로마토그램 / 피크 / 보유시간 | **B: 크로마토그램** (Haiku) |
-| deconvolution / 피크 겹침 / Gaussian fit | **C: Deconvolution** (Haiku) |
-| progress curve / kinetic / NADH / 흡광도 / 시계열 | **D: 키네틱 Progress Curve** (Haiku) |
-| surface plot / heatmap / 농도 조합 / 2D 공간 / contour | **E: 표면 플롯** (Haiku) |
-| Monte Carlo / MC bands / 불확실도 / 민감도 워터폴 | **F: 불확실도 시각화** (Haiku) |
-| BO / Pareto / GP / 베이지안 최적화 결과 | **G: BO 진단 플롯** (Haiku) |
-| 시스템 다이어그램 / 흐름도 / 반응 네트워크 | **H: 교육/논문용 다이어그램** (Haiku) |
+| scatter / bar / line / trendline / general | **A: General Visualization** |
+| HPLC / chromatogram / peak / retention time | **B: Chromatogram** (Haiku) |
+| deconvolution / overlapping peaks / Gaussian fit | **C: Deconvolution** (Haiku) |
+| progress curve / kinetic / NADH / absorbance / time series | **D: Kinetic Progress Curve** (Haiku) |
+| surface plot / heatmap / concentration combinations / 2D space / contour | **E: Surface Plot** (Haiku) |
+| Monte Carlo / MC bands / uncertainty / sensitivity waterfall | **F: Uncertainty Visualization** (Haiku) |
+| BO / Pareto / GP / Bayesian optimization results | **G: BO Diagnostic Plot** (Haiku) |
+| system diagram / flowchart / reaction network | **H: Education/Publication Diagram** (Haiku) |
 
-> 모드 B~H: **반드시 Agent tool (model: haiku)으로 서브에이전트 실행**
-> 모드 A: CEO가 직접 처리
+> Modes B-H: **Must run as subagent via Agent tool (model: haiku)**
+> Mode A: CEO processes directly
 
 ---
 
-## 공통 스타일 규칙 (전 모드 적용)
+## Common Style Rules (Applied to All Modes)
 
 ```python
 OKABE_ITO = ['#E69F00','#56B4E9','#009E73','#F0E442','#0072B2','#D55E00','#CC79A7','#000000']
@@ -57,281 +57,281 @@ mpl.rcParams.update({
     'xtick.labelsize': 7, 'ytick.labelsize': 7,
     'axes.linewidth': 0.8,
 })
-# despine (top/right spine 제거), 300 DPI, bbox_inches='tight'
-# 저장 후 start "" "<절대경로>" 로 자동 오픈
-# 절대경로 사용: os.path.dirname(os.path.abspath(__file__))
+# despine (remove top/right spines), 300 DPI, bbox_inches='tight'
+# Auto-open after save with start "" "<absolute path>"
+# Use absolute paths: os.path.dirname(os.path.abspath(__file__))
 ```
 
 ---
 
-## 모드 A: 범용 시각화 — 추세선 자동 선택
+## Mode A: General Visualization - Auto Trendline Selection
 
-| 데이터 패턴 | 추세선 유형 |
+| Data pattern | Trendline type |
 |------------|-----------|
-| 단조 증가/감소 | 선형 회귀 (y = ax + b) |
-| 포화/정체 곡선 | 비선형 (Michaelis-Menten 등) |
-| 최적점 존재 | 2차 다항식 |
-| 지수적 변화 | 지수 피팅 |
-| 포인트 < 3 또는 R² < 0.5 | 추세선 미적용 |
+| Monotone increase/decrease | Linear regression (y = ax + b) |
+| Saturation/plateau curve | Nonlinear (Michaelis-Menten etc.) |
+| Optimum point exists | Quadratic polynomial |
+| Exponential change | Exponential fit |
+| Points < 3 or R-squared < 0.5 | No trendline |
 
-필수 출력: 방정식, R², 주요 지점(최대값/포화점/변곡점).
+Required output: equation, R-squared, key points (maximum/saturation/inflection point).
 
 ---
 
-## 모드 B: HPLC 크로마토그램 (Haiku 에이전트)
+## Mode B: HPLC Chromatogram (Haiku Agent)
 
-**트리거**: "HPLC", "크로마토그램", "피크", "보유시간", "chromatogram", "peak annotation"
-
-```
-Agent(subagent_type="general-purpose", model="haiku", prompt=<아래>)
-```
+**Trigger**: "HPLC", "chromatogram", "peak", "retention time", "chromatogram", "peak annotation"
 
 ```
-입력: {data_file}  (CSV 또는 Excel, time/intensity 컬럼)
-출력: {output_dir}
-피크 파일: {peaks_file} (선택, RT/name/height 포함)
+Agent(subagent_type="general-purpose", model="haiku", prompt=<below>)
+```
 
-## 처리 방식
-- X축: 보유시간(min), Y축: 흡광도/강도
-- 피크 주석: 수직 점선 + 화합물명 레이블 (fontsize=6)
-- 피크 면적 음영 (있으면)
-- 베이스라인 표시 (있으면)
+```
+Input: {data_file}  (CSV or Excel, time/intensity columns)
+Output: {output_dir}
+Peak file: {peaks_file} (optional, includes RT/name/height)
 
-## 참조 코드
+## Processing approach
+- X axis: retention time (min), Y axis: absorbance/intensity
+- Peak annotation: vertical dotted line + compound name label (fontsize=6)
+- Peak area shading (if available)
+- Baseline display (if available)
+
+## Reference code
 # C:\Users\Jahyun\PeakPicker\src\peakpicker\infrastructure\exporters\plot_exporter.py
 # ChromatogramPlotExporter.export_chromatogram()
 
-출력: {basename}_chromatogram.png
-파일 경로 + 1줄 요약만 보고
+Output: {basename}_chromatogram.png
+Report file path + 1-line summary only
 ```
 
 ---
 
-## 모드 C: Deconvolution 시각화 (Haiku 에이전트)
+## Mode C: Deconvolution Visualization (Haiku Agent)
 
-**트리거**: "deconvolution", "피크 겹침", "Gaussian fit", "피크 분리", "R²"
-
-```
-Agent(subagent_type="general-purpose", model="haiku", prompt=<아래>)
-```
+**Trigger**: "deconvolution", "overlapping peaks", "Gaussian fit", "peak separation", "R-squared"
 
 ```
-입력: {data_file}  (time/intensity + 피크 목록)
-출력: {output_dir}
-유형: single | batch | summary
+Agent(subagent_type="general-purpose", model="haiku", prompt=<below>)
+```
 
-### single — 개별 피크 2단계 시각화
-- 위: 원본 + Gaussian 피크 오버레이
-- 아래: 잔차 (residuals)
+```
+Input: {data_file}  (time/intensity + peak list)
+Output: {output_dir}
+Type: single | batch | summary
 
-### batch — 전체 크로마토그램 deconvolution 오버레이
+### single -- Individual peak 2-panel visualization
+- Top: original + Gaussian peak overlay
+- Bottom: residuals
 
-### summary — 4패널 통계 요약
-- 히스토그램: 피크 개수, R², RMSE, shoulder 분포
+### batch -- Full chromatogram deconvolution overlay
 
-## 참조 코드
+### summary -- 4-panel statistical summary
+- Histograms: peak count, R-squared, RMSE, shoulder distribution
+
+## Reference code
 # C:\Users\Jahyun\PeakPicker\src\deconvolution_visualizer.py
 # DeconvolutionVisualizer.plot_single_deconvolution()
 
-출력: {basename}_deconvolution_{유형}.png
+Output: {basename}_deconvolution_{type}.png
 ```
 
 ---
 
-## 모드 D: 키네틱 Progress Curve (Haiku 에이전트)
+## Mode D: Kinetic Progress Curve (Haiku Agent)
 
-**트리거**: "progress curve", "kinetic data 시각화", "NADH 그래프", "조건별 그래프", "fitted curve"
-
-```
-Agent(subagent_type="general-purpose", model="haiku", prompt=<아래>)
-```
+**Trigger**: "progress curve", "kinetic data visualization", "NADH graph", "per-condition graph", "fitted curve"
 
 ```
-입력: {input_file}  (long-format xlsx 또는 raw Excel)
-출력: {output_dir}
-모드: raw | fitted | comparison
+Agent(subagent_type="general-purpose", model="haiku", prompt=<below>)
+```
+
+```
+Input: {input_file}  (long-format xlsx or raw Excel)
+Output: {output_dir}
+Mode: raw | fitted | comparison
 
 ### raw
-- long-format: condition_id / replicate 컬럼 사용
-- raw Excel: 헤더에서 substrate 농도 파싱
-- 파악 불가 시: condition_0, condition_1, ... 자동 부여
-- 조건별 subplot, 리플리케이트별 색상
-- X: 시간(min), Y: NADH(mM) 또는 흡광도
+- long-format: use condition_id / replicate columns
+- raw Excel: parse substrate concentration from headers
+- If not parseable: auto-assign condition_0, condition_1, ...
+- Subplot per condition, color per replicate
+- X: time (min), Y: NADH (mM) or absorbance
 
 ### fitted
-- long-format + JSON 파라미터 파일
-- ic=[A0, B0, P0, Q0] (Q0 반드시 포함)
+- long-format + JSON parameter file
+- ic=[A0, B0, P0, Q0] (Q0 must be included)
 - sys.path.insert(0, r"C:\Users\Jahyun\Kinetic-modeling-and-optimization\KineticModeling\udh_characterization")
 - from GDH_parameter_estimation import GDHKineticModel
-- 데이터(점) + fitted curve(선) 오버레이
+- Data (dots) + fitted curve (lines) overlay
 
 ### comparison
-- 2개 이상 모델/파일 (예: irreversible vs reversible)
-- 동일 조건 overlay, 2행 배치
+- 2+ models/files (e.g., irreversible vs reversible)
+- Same condition overlay, 2-row layout
 
-## 스타일
+## Style
 COLORS = ['#E69F00','#56B4E9','#009E73','#F0E442','#0072B2','#D55E00','#CC79A7']
-조건당 ~2인치, 최대 3열
+~2 inches per condition, max 3 columns
 
-출력: {basename}_progress_curves.png
-파일 경로 + 1줄 요약만 보고, start "" "<경로>" 자동 오픈
+Output: {basename}_progress_curves.png
+Report file path + 1-line summary only, auto-open with start "" "<path>"
 ```
 
 ---
 
-## 모드 E: 표면 플롯 / Heatmap (Haiku 에이전트)
+## Mode E: Surface Plot / Heatmap (Haiku Agent)
 
-**트리거**: "surface plot", "heatmap", "농도 조합", "2D 최적화", "contour", "yield/titer 표면"
-
-```
-Agent(subagent_type="general-purpose", model="haiku", prompt=<아래>)
-```
+**Trigger**: "surface plot", "heatmap", "concentration combinations", "2D optimization", "contour", "yield/titer surface"
 
 ```
-입력: {data_file}  (X, Y 조건 컬럼 + Z 결과 컬럼)
-출력: {output_dir}
-레이아웃: 1x3 | 2x2 | single
-Z 컬럼: yield, titer, TTN 등 (복수 가능)
+Agent(subagent_type="general-purpose", model="haiku", prompt=<below>)
+```
 
-## 처리 방식
+```
+Input: {data_file}  (X, Y condition columns + Z result column)
+Output: {output_dir}
+Layout: 1x3 | 2x2 | single
+Z columns: yield, titer, TTN, etc. (multiple allowed)
+
+## Processing approach
 from scipy.interpolate import griddata
-# 산점 → 정규 그리드 보간 (30×30)
+# Scatter -> regular grid interpolation (30x30)
 xi = np.linspace(X.min(), X.max(), 30)
 yi = np.linspace(Y.min(), Y.max(), 30)
 zi = griddata((X, Y), Z, (xi[None,:], yi[:,None]), method='cubic')
-# contourf + colorbar (viridis/coolwarm), 실험점 scatter 오버레이
-# 레이아웃: 1x3(yield/ee/titer) 또는 2x2(yield/ee/titer/TTN)
+# contourf + colorbar (viridis/coolwarm), overlay experiment point scatter
+# Layout: 1x3 (yield/ee/titer) or 2x2 (yield/ee/titer/TTN)
 
-## 참조 코드
+## Reference code
 # C:\Users\Jahyun\Kinetic-modeling-and-optimization\KineticModeling\l_ribose_cascade\model_simulation\surface_plot_utils.py
 # combined_surface_plots_2x2(), combined_contour_plots_2x2()
 
-출력: {basename}_surface.png
+Output: {basename}_surface.png
 ```
 
 ---
 
-## 모드 F: 불확실도 시각화 / Monte Carlo (Haiku 에이전트)
+## Mode F: Uncertainty Visualization / Monte Carlo (Haiku Agent)
 
-**트리거**: "Monte Carlo", "MC band", "불확실도", "민감도", "워터폴", "confidence band", "Spearman"
-
-```
-Agent(subagent_type="general-purpose", model="haiku", prompt=<아래>)
-```
+**Trigger**: "Monte Carlo", "MC band", "uncertainty", "sensitivity", "waterfall", "confidence band", "Spearman"
 
 ```
-입력: {mc_results_file}
-출력: {output_dir}
-유형: timecourse_band | waterfall | distribution | spearman
+Agent(subagent_type="general-purpose", model="haiku", prompt=<below>)
+```
+
+```
+Input: {mc_results_file}
+Output: {output_dir}
+Type: timecourse_band | waterfall | distribution | spearman
 
 ### timecourse_band
-- 중앙값 + 5th/95th percentile 음영 (ax.fill_between)
-- species별 subplot (D-Galactose, Galactitol, Tagatose, Formate)
+- Median + 5th/95th percentile shading (ax.fill_between)
+- Subplot per species (D-Galactose, Galactitol, Tagatose, Formate)
 
-### waterfall (민감도)
-- 파라미터별 기여도 가로 바, 양/음 색상 구분, 내림차순 정렬
+### waterfall (sensitivity)
+- Horizontal bars per parameter contribution, color-coded positive/negative, descending order
 
 ### distribution
-- 최종 결과 분포 히스토그램 + KDE, 중앙값/5th/95th 수직선
+- Final result distribution histogram + KDE, vertical lines for median/5th/95th
 
 ### spearman
-- 파라미터-결과 Spearman 상관 heatmap
+- Parameter-result Spearman correlation heatmap
 
-## 참조 코드
+## Reference code
 # C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\tagatose_wholecell\utils\viz_utils.py
 # C:\Users\Jahyun\biosteam-tagatose\biosteam\plots\plots.py (plot_montecarlo, plot_spearman)
 
-출력: {basename}_uncertainty.png
+Output: {basename}_uncertainty.png
 ```
 
 ---
 
-## 모드 G: BO 진단 플롯 (Haiku 에이전트)
+## Mode G: BO Diagnostic Plot (Haiku Agent)
 
-**트리거**: "BO", "베이지안 최적화", "Pareto", "GP", "acquisition function", "최적화 히스토리"
-
-```
-Agent(subagent_type="general-purpose", model="haiku", prompt=<아래>)
-```
+**Trigger**: "BO", "Bayesian optimization", "Pareto", "GP", "acquisition function", "optimization history"
 
 ```
-입력: {bo_results_xlsx}
-출력: {output_dir}
+Agent(subagent_type="general-purpose", model="haiku", prompt=<below>)
+```
+
+```
+Input: {bo_results_xlsx}
+Output: {output_dir}
 
 ### Pareto Front
 - yield_pct vs titer_mM scatter
-- in_silico(점) vs experiment(★) 구분, Pareto 프론트 라인
+- in_silico (dots) vs experiment (stars) distinction, Pareto front line
 
 ### BO History
-- 라운드별 최대 yield 추이
+- Max yield trend per round
 
-### GP Landscape (있으면)
-- GP 예측 평균 + 불확실도 오버레이 (acquisition function)
-- 실험 데이터 포인트 오버레이
+### GP Landscape (if available)
+- GP predicted mean + uncertainty overlay (acquisition function)
+- Experimental data point overlay
 
-## 참조 코드
+## Reference code
 # C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\visualization\bo_viz.py
 # C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\visualization\bayesian_optimization_diagram.py
 
-출력: {basename}_bo_diagnostics.png
+Output: {basename}_bo_diagnostics.png
 ```
 
 ---
 
-## 모드 H: 교육/논문용 다이어그램 (Haiku 에이전트)
+## Mode H: Education/Publication Diagram (Haiku Agent)
 
-**트리거**: "시스템 다이어그램", "반응 네트워크", "흐름도", "cascade 다이어그램", "ODE 모델 그림"
-
-```
-Agent(subagent_type="general-purpose", model="haiku", prompt=<아래>)
-```
+**Trigger**: "system diagram", "reaction network", "flowchart", "cascade diagram", "ODE model figure"
 
 ```
-입력: {description}  (그릴 시스템/흐름 설명)
-출력: {output_dir}
+Agent(subagent_type="general-purpose", model="haiku", prompt=<below>)
+```
 
-## 처리 방식
-- matplotlib patches + FancyArrowPatch 사용
-- 효소/반응물 박스: FancyBboxPatch (roundbox)
-- 반응 화살표: 실선(→), 억제: 점선(⊣)
-- 색상: Okabe-Ito + 회색 배경 박스
+```
+Input: {description}  (description of system/flow to draw)
+Output: {output_dir}
 
-## 참조 코드
-# C:\Users\Jahyun\Kinetic-modeling-and-optimization\docs\kinetic_modeling_diagram.py  (4-효소 캐스케이드)
-# C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\visualization\bayesian_optimization_diagram.py  (GP 업데이트 흐름)
+## Processing approach
+- Use matplotlib patches + FancyArrowPatch
+- Enzyme/reactant boxes: FancyBboxPatch (roundbox)
+- Reaction arrows: solid (->), inhibition: dashed (--|)
+- Colors: Okabe-Ito + gray background boxes
 
-출력: {basename}_diagram.png (SVG도 선택적 저장)
+## Reference code
+# C:\Users\Jahyun\Kinetic-modeling-and-optimization\docs\kinetic_modeling_diagram.py  (4-enzyme cascade)
+# C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\visualization\bayesian_optimization_diagram.py  (GP update flow)
+
+Output: {basename}_diagram.png (optional SVG save)
 ```
 
 ---
 
-## 레포별 참조 파일
+## Reference Files by Repo
 
-| 용도 | 경로 |
+| Purpose | Path |
 |------|------|
-| 크로마토그램 exporter | `C:\Users\Jahyun\PeakPicker\src\peakpicker\infrastructure\exporters\plot_exporter.py` |
-| Deconvolution 시각화 | `C:\Users\Jahyun\PeakPicker\src\deconvolution_visualizer.py` |
-| 한글 폰트 설정 | `C:\Users\Jahyun\PeakPicker\src\solid\utils\plot_utils.py` |
-| 키네틱 ODE 모델 | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\KineticModeling\udh_characterization\GDH_parameter_estimation.py` |
-| 표면 플롯 유틸 (1190줄) | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\KineticModeling\l_ribose_cascade\model_simulation\surface_plot_utils.py` |
-| MC 불확실도 플롯 | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\tagatose_wholecell\utils\viz_utils.py` |
-| BO 시각화 | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\visualization\bo_viz.py` |
-| Biosteam 플롯 모음 | `C:\Users\Jahyun\biosteam-tagatose\biosteam\plots\plots.py` |
-| 기존 분석 스크립트 | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\analyses\` |
+| Chromatogram exporter | `C:\Users\Jahyun\PeakPicker\src\peakpicker\infrastructure\exporters\plot_exporter.py` |
+| Deconvolution visualization | `C:\Users\Jahyun\PeakPicker\src\deconvolution_visualizer.py` |
+| Korean font setup | `C:\Users\Jahyun\PeakPicker\src\solid\utils\plot_utils.py` |
+| Kinetic ODE model | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\KineticModeling\udh_characterization\GDH_parameter_estimation.py` |
+| Surface plot utils (1190 lines) | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\KineticModeling\l_ribose_cascade\model_simulation\surface_plot_utils.py` |
+| MC uncertainty plot | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\tagatose_wholecell\utils\viz_utils.py` |
+| BO visualization | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\BayesianOptimization\visualization\bo_viz.py` |
+| Biosteam plot collection | `C:\Users\Jahyun\biosteam-tagatose\biosteam\plots\plots.py` |
+| Existing analysis scripts | `C:\Users\Jahyun\Kinetic-modeling-and-optimization\analyses\` |
 
 ---
 
-## 스킬 간 연동
+## Skill Integration
 
-- 결과 → experiment-hub 양상분석(M6)/비교(M7)
-- 결과 → manuscript-writer Results/Figure
-- 키네틱 raw data 없으면 → kinetic-data-prep 먼저 실행
-- HPLC 피크 정량 → PeakPicker `quantify_peaks.py` 먼저 실행
+- Results -> experiment-hub pattern analysis (M6)/comparison (M7)
+- Results -> manuscript-writer Results/Figure
+- If no kinetic raw data -> run kinetic-data-prep first
+- HPLC peak quantitation -> run PeakPicker `quantify_peaks.py` first
 
-## 주의사항
+## Notes
 
-- ODE fitted 모드: ic에 Q0 반드시 포함 (0으로 두면 fitting 불일치)
-- 추세선 외삽은 신뢰도 낮음을 명시
-- 한글 레이블 필요 시 `Malgun Gothic` 폰트 사용 (plot_utils.setup_korean_font() 참조)
+- ODE fitted mode: Q0 must be included in ic (setting to 0 causes fitting mismatch)
+- State that trendline extrapolation has low reliability
+- For Korean labels, use `Malgun Gothic` font (refer to plot_utils.setup_korean_font())
 
-사용자 요청: $ARGUMENTS
+User request: $ARGUMENTS

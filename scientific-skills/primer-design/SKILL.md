@@ -2,12 +2,12 @@ Base directory for this skill: C:\Users\gogok\.claude\skills\primer-design
 
 # Primer Design Suite
 
-iPCR mutagenesis(치환·결실), RE 클로닝, Colony PCR, E. coli 발현 분석, Macrogen 주문서 생성 통합 스킬.
+Integrated skill for iPCR mutagenesis (substitution/deletion), RE cloning, Colony PCR, E. coli expression analysis, and Macrogen order sheet generation.
 
-**소스코드**: `./src/primer_design/`
-**상세 문서**: `./REFERENCE.md` ← 파라미터·반환값·예시 등 상세 내용은 이 파일 참조
+**Source code**: `./src/primer_design/`
+**Detailed documentation**: `./REFERENCE.md` <- For parameters, return values, examples, and detailed content, refer to this file
 
-## MCP 서버
+## MCP Server
 
 ```json
 {
@@ -21,41 +21,41 @@ iPCR mutagenesis(치환·결실), RE 클로닝, Colony PCR, E. coli 발현 분�
 }
 ```
 
-## 기능 & Tool 매핑
+## Features & Tool Mapping
 
-| 기능 | MCP Tool / 클래스 | 용도 |
+| Feature | MCP Tool / Class | Purpose |
 |------|-------------------|------|
-| 아미노산 치환 (SDM) | `iPCRSubstDesigner` | back-to-back iPCR mutagenesis |
-| 코돈 결실 | `iPCRDelDesigner` | in-frame/frameshift deletion |
-| RE 클로닝 프라이머 | `design_re_cloning_primers` | 발현벡터 삽입용 프라이머 + frame/발현 검증 |
-| RE 쌍 추천 | `recommend_re_pair` | 최적 RE 조합 자동 탐색 |
-| Colony PCR | `suggest_colony_pcr` | 유니버설 프라이머 + band size 예측 |
-| 발현 분석 | `analyze_expression` | CAI, 희귀 코돈, 균주 추천 |
-| Reading frame 검증 | `check_reading_frame_tool` | 클로닝 전 frame 호환성 |
-| 벡터/RE 목록 | `list_vectors`, `list_restriction_enzymes` | 지원 벡터·효소 조회 |
-| Macrogen 주문서 | `generate_macrogen_order` | XLSX 자동 생성 |
+| Amino acid substitution (SDM) | `iPCRSubstDesigner` | back-to-back iPCR mutagenesis |
+| Codon deletion | `iPCRDelDesigner` | in-frame/frameshift deletion |
+| RE cloning primers | `design_re_cloning_primers` | Primers for expression vector insertion + frame/expression validation |
+| RE pair recommendation | `recommend_re_pair` | Auto-search for optimal RE combination |
+| Colony PCR | `suggest_colony_pcr` | Universal primers + band size prediction |
+| Expression analysis | `analyze_expression` | CAI, rare codons, strain recommendation |
+| Reading frame validation | `check_reading_frame_tool` | Frame compatibility check before cloning |
+| Vector/RE list | `list_vectors`, `list_restriction_enzymes` | Query supported vectors and enzymes |
+| Macrogen order sheet | `generate_macrogen_order` | Auto-generate XLSX |
 
-## 방법론 선택
+## Method Selection
 
-| 상황 | 권장 |
+| Situation | Recommended |
 |------|------|
-| 아미노산 치환 (1–수십 nt) | `iPCRSubstDesigner` |
-| 코돈 결실 | `iPCRDelDesigner` |
-| 유전자 → 발현벡터 삽입 | `design_re_cloning_primers` |
-| RE 조합 모를 때 | `recommend_re_pair` 먼저 |
-| 클로닝 후 확인 | `suggest_colony_pcr` |
-| 삽입 > 100 nt | Gibson Assembly 고려 |
+| Amino acid substitution (1 to tens of nt) | `iPCRSubstDesigner` |
+| Codon deletion | `iPCRDelDesigner` |
+| Gene -> expression vector insertion | `design_re_cloning_primers` |
+| Unknown RE combination | Run `recommend_re_pair` first |
+| Post-cloning verification | `suggest_colony_pcr` |
+| Insertion > 100 nt | Consider Gibson Assembly |
 
-## 검증 체크리스트 (필수)
+## Validation Checklist (Required)
 
-- Overlap 상보성: `overlap_verified: True`
-- Reading frame 보존 확인
+- Overlap complementarity: `overlap_verified: True`
+- Confirm reading frame preservation
 - RE cloning: `expression_check.verdict != "FAIL"`
-- QC: PASS 또는 WARNING 허용, FAIL이면 재설계
+- QC: PASS or WARNING allowed; if FAIL, redesign
 
-## 상세 사용법
+## Detailed Usage
 
-**파라미터, 반환값, 코드 예시, 설계 원리, 문제 해결** 등은 `REFERENCE.md` 참조:
+For **parameters, return values, code examples, design principles, troubleshooting**, refer to `REFERENCE.md`:
 ```
 Read ~/.claude/skills/primer-design/REFERENCE.md
 ```
