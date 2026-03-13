@@ -176,19 +176,19 @@
       }
     },
 
-    "solid-principles": {
+    "code-excellence": {
       "type": "domain",
       "enforcement": "suggest",
       "priority": "medium",
-      "description": "SOLID 원칙, 코드 설계, 리팩토링",
+      "description": "코드 품질, SOLID 원칙, 리팩토링, 파일 구조 개선",
       "promptTriggers": {
         "keywords": [
-          "solid", "design pattern", "리팩토링", "refactor",
-          "클래스 설계", "의존성", "dependency", "단일 책임"
+          "solid", "리팩토링", "refactor", "클래스 설계",
+          "코드 구조", "code structure", "의존성 주입", "코드 품질"
         ],
         "intentPatterns": [
-          "(설계|design|리팩토링|refactor).*(클래스|class|코드|code|구조|structure)",
-          "(solid|원칙|principle).*(적용|apply|따르)"
+          "(리팩토링|refactor|개선).*(클래스|코드|구조|모듈)",
+          "(solid|원칙|설계).*(적용|코드|클래스)"
         ]
       }
     },
@@ -251,12 +251,12 @@
       "description": "매핑 문서 기반 코드 구현, fork 레포 작업",
       "promptTriggers": {
         "keywords": [
-          "구현", "implement", "포크", "fork", "매핑 문서",
-          "레포 구현", "코드 적용"
+          "매핑 문서", "fork 구현", "레포 포크", "포크 작업",
+          "mapping document", "레포 구현"
         ],
         "intentPatterns": [
-          "(구현|implement|적용).*(매핑|mapping|fork|포크)",
-          "(fork|포크|레포).*(구현|implement|적용)"
+          "(구현|implement).*(매핑|mapping|fork|포크)",
+          "(fork|포크).*(구현|implement|작업)"
         ]
       }
     },
@@ -336,13 +336,12 @@
       "description": "논문 그림, publication figure, matplotlib/plotly",
       "promptTriggers": {
         "keywords": [
-          "논문 그림", "publication figure", "figure", "그래프",
-          "플롯", "plot", "시각화", "visualization", "matplotlib",
-          "plotly", "seaborn", "차트", "chart"
+          "논문 그림", "publication figure", "논문용 그래프",
+          "matplotlib", "plotly", "seaborn", "publication quality"
         ],
         "intentPatterns": [
-          "(그리|만들|create|plot|draw).*(그래프|figure|plot|chart|시각화)",
-          "(논문|publication|paper).*(그림|figure|plot)"
+          "(논문|publication|paper|저널).*(그림|figure|그래프|시각화)",
+          "(matplotlib|plotly|seaborn).*(논문|publication|스타일|style)"
         ]
       }
     },
