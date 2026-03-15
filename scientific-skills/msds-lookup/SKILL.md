@@ -1,3 +1,9 @@
+---
+name: msds-lookup
+description: Retrieves MSDS (Material Safety Data Sheet) information for chemicals using PubChem REST API and evaluates hazard levels based on GHS classification.
+license: Proprietary
+---
+
 # MSDS Lookup Skill
 
 ## Overview

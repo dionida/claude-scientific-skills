@@ -1,6 +1,12 @@
-Base directory for this skill: C:\Users\gogok\.claude\skills\primer-design
+---
+name: primer-design
+description: Integrated skill for iPCR mutagenesis (substitution/deletion), RE cloning, Colony PCR, E. coli expression analysis, and Macrogen order sheet generation.
+license: Proprietary
+---
 
 # Primer Design Suite
+
+Base directory for this skill: C:\Users\gogok\.claude\skills\primer-design
 
 Integrated skill for iPCR mutagenesis (substitution/deletion), RE cloning, Colony PCR, E. coli expression analysis, and Macrogen order sheet generation.
 

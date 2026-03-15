@@ -1,3 +1,9 @@
+---
+name: agent-guardian
+description: Skill for checking agent suitability. Auto-activates when writing/modifying skills. Operates with 2 agents — checker and modifier — to analyze SKILL.md files and add execution method directives.
+license: Proprietary
+---
+
 # agent-guardian
 
 Skill for checking agent suitability. Auto-activates when writing/modifying skills.
