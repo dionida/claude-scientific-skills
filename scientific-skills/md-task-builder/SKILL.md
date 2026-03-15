@@ -1,3 +1,9 @@
+---
+name: md-task-builder
+description: Converts existing skills into `.md` instruction files for Claude web. Attach to claude.ai without local libraries and it runs via Python.
+license: Proprietary
+---
+
 # MD Task Builder
 
 Converts existing skills into **`.md` instruction files for Claude web**.

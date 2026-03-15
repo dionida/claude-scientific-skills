@@ -1,3 +1,9 @@
+---
+name: weekly-briefing
+description: Run at the start of each week (Monday) to get a consolidated overview of what to focus on this week. Consolidates Asana, GitHub, OneDrive, and Google Calendar data.
+license: Proprietary
+---
+
 # Weekly Briefing Skill
 
 Run at the start of each week (Monday) to get a consolidated overview of what to focus on this week.
