@@ -1,9 +1,10 @@
 ---
 name: kinetic-bo-pipeline
 description: |
-  Integrated pipeline skill for enzyme cascade Kinetic Fitting -> Global Parameter Optimization -> Bayesian Optimization.
-  A meta-pipeline that orchestrates 3 stages: individual enzyme fitting (progress-curve-fitting) + whole-cell ODE calibration +
-  BO MPSP optimization (bo-mpsp-optimize).
+  Integrated meta-pipeline skill for enzyme cascade Kinetic Fitting -> Global Parameter Optimization -> Bayesian Optimization.
+  Consolidates and replaces 3 sub-skills: kinetic-data-prep (Step 0), kinetic-global-fit (Step 4), bo-mpsp-optimize (Step 5).
+  Orchestrates the full workflow: individual enzyme fitting (progress-curve-fitting) + whole-cell ODE calibration +
+  BO MPSP optimization.
 
   Use this skill when:
   - Running the full workflow from individual enzyme kinetics fitting to whole-cell ODE integration
@@ -11,11 +12,11 @@ description: |
   - Connecting new rate equation addition to ODE model through BO execution
   - Comparing multiple fitting versions (v4a, v4b, ...) + physical plausibility validation
   - Full reporting flow including BO result comment updates in Asana tasks
+  - Raw data preprocessing for kinetic experiments (formerly kinetic-data-prep)
+  - Global parameter fitting and identifiability analysis (formerly kinetic-global-fit)
+  - Bayesian optimization of MPSP (formerly bo-mpsp-optimize)
 
-  For individual unit tasks only:
-  - Individual enzyme fitting only: use progress-curve-fitting skill
-  - BO execution only: use bo-mpsp-optimize skill
-  - Raw data preprocessing only: use kinetic-data-prep skill
+  For individual enzyme fitting only: use progress-curve-fitting skill
 license: MIT license
 metadata:
     skill-author: lab-internal
