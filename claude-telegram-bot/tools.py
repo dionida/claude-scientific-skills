@@ -416,6 +416,51 @@ def agent_get_output(agent_id: str) -> dict:
     }
 
 
+def send_telegram(message: str, user_id: int = None) -> dict:
+    """Telegram으로 메시지 전송"""
+    import urllib.request, urllib.error
+
+    secrets = _load_secrets()
+    bot_token = secrets.get("TELEGRAM_BOT_TOKEN")
+    allowed_ids = secrets.get("TELEGRAM_ALLOWED_USER_IDS", [])
+
+    if not bot_token:
+        return {"error": "TELEGRAM_BOT_TOKEN이 설정되지 않았습니다."}
+
+    # user_id가 없으면 첫 번째 허용된 user_id 사용
+    target_user_id = user_id or (allowed_ids[0] if allowed_ids else None)
+    if not target_user_id:
+        return {"error": "전송할 사용자 ID가 없습니다."}
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    body = json.dumps({
+        "chat_id": target_user_id,
+        "text": message,
+        "parse_mode": "HTML"
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/json"}
+    )
+
+    try:
+        resp = urllib.request.urlopen(req)
+        result = json.loads(resp.read().decode())
+        return {
+            "success": True,
+            "message_id": result.get("result", {}).get("message_id"),
+            "status": "sent"
+        }
+    except urllib.error.HTTPError as e:
+        error_msg = e.read().decode()
+        return {"error": f"Telegram API {e.code}: {error_msg[:300]}"}
+    except Exception as e:
+        return {"error": f"메시지 전송 실패: {str(e)}"}
+
+
 def agent_list() -> list:
     """최근 에이전트 목록 조회"""
     import sqlite3

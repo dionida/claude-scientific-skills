@@ -270,6 +270,21 @@ def wait_for_workers(lead_id: str, worker_ids: list, timeout_per_check: int = 20
         if check_num < max_checks - 1:
             _time.sleep(timeout_per_check)
 
+    # Progress milestone: 워커 결과 수집 완료
+    try:
+        import state as _st2
+        lead_info = _st2.get_team(lead_id)
+        if lead_info:
+            import notion_logger as _nl
+            done_ids = [wid.split("-w")[-1] for wid in collected]
+            _nl.log_progress(
+                lead_info.project_id,
+                f"워커 결과 수집: {len(collected)}/{len(worker_ids)}명 완료",
+                f"완료: W{', W'.join(done_ids)}" + (f" | 미완료: {', '.join(pending)}" if pending else ""),
+            )
+    except Exception:
+        pass
+
     lines = [f"[대기 완료] {len(collected)}/{len(worker_ids)}명 워커 결과 수집\n"]
     for wid, content in collected.items():
         lines.append(f"--- {wid} ---\n{content[:1000]}\n")
@@ -345,6 +360,18 @@ def spawn_worker(lead_id: str, sub_task: str, worker_type: str = None) -> str:
     )
 
     st.append_team_output(lead_id, f"[워커 생성: {worker_id}, PID={proc.pid}]\n")
+
+    # Progress milestone: 워커 spawn 기록
+    try:
+        import notion_logger as _nl
+        _nl.log_progress(
+            lead.project_id,
+            f"워커 spawn: {worker_name} ({wtype})",
+            sub_task[:200],
+        )
+    except Exception:
+        pass
+
     return f"워커 생성 완료: {worker_name} (ID: `{worker_id}`). read_inbox로 완료 보고를 기다리세요."
 
 
