@@ -834,6 +834,67 @@ def log_project(project_id: str, description: str):
     _track(t)
 
 
+def _log_progress_sync(project_id: str, milestone: str, details: str = ""):
+    """프로젝트 페이지 본문에 progress milestone 블록을 추가 (동기)"""
+    try:
+        token = _get_token()
+        if not token:
+            return
+        cache = _load_cache()
+        key = f"proj:{project_id}"
+        project_notion_id = cache.get(key)
+        if not project_notion_id:
+            return
+
+        now_str = time.strftime("%H:%M:%S", time.localtime())
+        blocks = [
+            {
+                "object": "block",
+                "type": "bulleted_list_item",
+                "bulleted_list_item": {"rich_text": [
+                    {"type": "text", "text": {"content": f"[{now_str}] "},
+                     "annotations": {"code": True}},
+                    {"type": "text", "text": {"content": milestone},
+                     "annotations": {"bold": True}},
+                ]},
+            },
+        ]
+        if details:
+            blocks.append({
+                "object": "block",
+                "type": "paragraph",
+                "paragraph": {"rich_text": [
+                    {"type": "text", "text": {"content": details[:1500]},
+                     "annotations": {"color": "gray"}},
+                ]},
+            })
+
+        requests.patch(
+            f"{_API}/blocks/{project_notion_id}/children",
+            headers=_headers(token),
+            json={"children": blocks},
+            timeout=10,
+        )
+    except Exception:
+        pass
+
+
+def log_progress(project_id: str, milestone: str, details: str = ""):
+    """프로젝트 페이지에 중간 진행 milestone 기록 (비동기).
+
+    Usage:
+        log_progress("my-project", "워커 3명 spawn 완료", "literature, db, patent")
+        log_progress("my-project", "2/3 워커 결과 수집")
+    """
+    t = threading.Thread(
+        target=_log_progress_sync,
+        args=(project_id, milestone, details),
+        daemon=False,
+    )
+    t.start()
+    _track(t)
+
+
 def update_agent_status(agent_id: str, status: str, elapsed: float = 0.0):
     """
     에이전트 상태를 Notion에 실시간으로 업데이트 (비동기, 폴링용).
